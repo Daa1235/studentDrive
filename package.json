@@ -20,5 +20,8 @@
   "type": "module",
   "dependencies": {
     "mongodb": "^7.10.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
   }
 }
