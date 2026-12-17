@@ -1,0 +1,273 @@
+/* ---------- Buttons ---------- */
+
+.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 11px 20px;
+	border-radius: var(--radius-button);
+	background-color: var(--color-accent);
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.button:hover {
+	background-color: var(--color-accent-hover);
+}
+
+.button--wide {
+	width: 100%;
+	justify-content: flex-start;
+	font-weight: 600;
+}
+
+.back-button {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 47px;
+	height: 47px;
+	padding-bottom: 4px;
+	border: 1px solid var(--color-border-strong);
+	border-radius: 50%;
+	background-color: var(--color-surface);
+	color: var(--color-text-muted);
+	font-size: 32px;
+	line-height: 1;
+}
+
+.back-button:hover {
+	background-color: var(--color-hover);
+}
+
+/* ---------- Page headings ---------- */
+
+.page-header {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+}
+
+.page-title {
+	flex: 1;
+	font-family: var(--font-heading);
+	font-size: 32px;
+	font-weight: 500;
+	line-height: 1.25;
+}
+
+.page-title--large {
+	flex: none;
+	font-size: 48px;
+}
+
+.eyebrow {
+	font-family: var(--font-heading);
+	font-size: 20px;
+	color: var(--color-accent);
+}
+
+.page-info {
+	font-family: var(--font-heading);
+	font-size: 18px;
+	color: var(--color-text-muted);
+}
+
+.year-title {
+	font-family: var(--font-heading);
+	font-size: 28px;
+	font-weight: 500;
+}
+
+.year {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.semester {
+	padding: 5px 0;
+}
+
+.section-label {
+	font-family: var(--font-heading);
+	font-size: 18px;
+	font-weight: 500;
+	color: var(--color-text-muted);
+	text-transform: uppercase;
+}
+
+.section-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.empty-state {
+	padding: 20px 10px;
+	color: var(--color-text-subtle);
+}
+
+/* ---------- Home: degree cards ---------- */
+
+.degree-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 40px;
+}
+
+.degree-card,
+.category-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-card);
+	background-color: var(--color-surface);
+}
+
+.degree-card:hover,
+.category-card:hover {
+	border-color: var(--color-accent);
+}
+
+.degree-card {
+	min-height: 180px;
+	padding: 15px 25px;
+}
+
+.degree-label {
+	font-family: var(--font-heading);
+	font-size: 18px;
+	color: var(--color-accent);
+	text-transform: uppercase;
+}
+
+.degree-name {
+	font-family: var(--font-heading);
+	font-size: 25px;
+	font-weight: 500;
+}
+
+.degree-count {
+	font-size: 18px;
+	font-weight: 300;
+	color: var(--color-text-muted);
+}
+
+/* ---------- Degree: course rows ---------- */
+
+.course-list {
+	display: flex;
+	flex-direction: column;
+}
+
+.course-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 20px;
+	padding: 10px;
+	border-radius: var(--radius-button);
+	font-size: 20px;
+	font-weight: 500;
+}
+
+.course-row:hover {
+	background-color: var(--color-hover);
+}
+
+.course-name {
+	flex: 1;
+}
+
+.course-meta {
+	font-size: 16px;
+	font-weight: 500;
+	color: var(--color-text-muted);
+}
+
+/* ---------- Course: category cards ---------- */
+
+.category-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 25px;
+}
+
+.category-card {
+	padding: 15px 30px;
+}
+
+.category-name {
+	font-family: var(--font-heading);
+	font-size: 25px;
+	font-weight: 500;
+}
+
+.category-summary {
+	font-size: 18px;
+	font-weight: 300;
+	color: var(--color-text-muted);
+}
+
+/* ---------- Content rows and badges ---------- */
+
+.content-list {
+	display: flex;
+	flex-direction: column;
+}
+
+.content-row {
+	display: grid;
+	grid-template-columns: 90px 1fr auto 80px;
+	align-items: center;
+	gap: 20px;
+	padding: 10px;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.content-row:hover {
+	background-color: var(--color-hover);
+}
+
+.content-title {
+	font-size: 20px;
+}
+
+.content-meta {
+	font-weight: 500;
+	color: var(--color-text-muted);
+}
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 25px;
+	padding: 0 10px;
+	border: 1px solid var(--badge-color);
+	border-radius: 5px;
+	color: var(--badge-color);
+	font-family: var(--font-heading);
+	font-size: 13px;
+	font-weight: 600;
+	text-transform: uppercase;
+}
+
+.badge--exam {
+	--badge-color: var(--color-exam);
+}
+
+.badge--solution {
+	--badge-color: var(--color-solution);
+}
+
+.badge--summary {
+	--badge-color: var(--color-summary);
+}
+
+.badge--slideshow {
+	--badge-color: var(--color-slideshow);
+}
