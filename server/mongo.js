@@ -44,4 +44,13 @@ async function getContent(contentId) {
 	return await database.collection('contents').findOne({ id: contentId }, { projection: { _id: 0 } })
 }
 
-module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent }
+async function findUser(email) {
+	return await database.collection('users').findOne({ email: email }, { projection: { _id: 0 } })
+}
+
+async function addUser(user) {
+	await database.collection('users').insertOne({ ...user })
+}
+
+
+module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent, findUser, addUser }

@@ -1,5 +1,4 @@
-import { user, categories } from './mock-data.js'
-const server = 'http://localhost:3000'
+import { categories } from './mock-data.js'
 
 async function fetchJson(path) {
 	let response = await fetch(`${server}${path}`)
@@ -14,7 +13,7 @@ async function fetchJson(path) {
 }
 
 export async function getUser() {
-	return user
+	return JSON.parse(localStorage.getItem('user'))
 }
 
 export async function getCategories() {
@@ -103,6 +102,32 @@ export async function getContentsOfCourse(courseId, categoryId = null) {
 }
 
 export async function getContent(contentId) {
-	let path = (`/api/contents/${encodeURIComponent(contentId)}`)
-	return await fetchJson(path)
+	return await fetchJson(`/api/contents/${encodeURIComponent(contentId)}`)
+}
+
+async function postJson(path, body){
+let response = await fetch(`${SERVER}${path}`, {
+	method: 'POST',
+	headers: { 'Content-Type': 'application/json' },
+	body: JSON.stringify(body)
+})
+let data = await response.json()
+if(!response.ok)
+	throw new Error(data.error)
+return data
+}
+// Registers a new user and logs them in
+export async function login(email, password) {
+	let user = await postJson('/api/login', { email, password })
+	localStorage.setItem('user', JSON.stringify(user))
+}
+
+//registers a new register
+export async function register(name, email, password) {
+	let user = await postJson('/api/register', { name, email, password })
+	localStorage.setItem('user', JSON.stringify(user))
+}
+
+export function logout(){
+	localStorage.removeItem('user')
 }

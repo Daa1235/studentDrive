@@ -65,10 +65,18 @@ function renderContentList(contents) {
 export async function renderHeader() {
 	let user = await getUser()
 
+	let option = user
+
+	? `<button class="header-button" type="button" data-action="logout">Logout</button>`
+	: `<button class="header-button" type="button" data-action="login">Login</button>`
+	
 	return `
-		<input class="search-bar" type="search" placeholder="Search" aria-label="Search">
-		<div class="profile" aria-hidden="true"></div>
-		<span class="user-name">${escapeHtml(user.name)}</span>`
+	<input class="search-bar" type="search" placeholder="Search" aria-label="Search">
+		<div class="account">
+			<button class="profile ${user ? 'is-logged-in' : ''}" type="button" data-action="toggle-menu" aria-label="Account"></button>
+			<div class="account-menu" hidden>${option}</div>
+		</div>
+		<span class="user-name">${user ? escapeHtml(user.name) : ''}</span>`
 }
 
 // ---------- Views ----------
@@ -89,11 +97,43 @@ async function renderHome() {
 			</button>`
 	}
 
+	
+
 	return `
 		<section class="page">
-			<p class="eyebrow">${escapeHtml(user.school)}</p>
+			<p class="eyebrow">${escapeHtml(user?.school ?? 'Universidade de Coimbra')}</p>
 			<h1 class="page-title page-title--large">Your degrees:</h1>
 			<div class="degree-grid">${cards}</div>
+		</section>`
+}
+
+// ---------- Login and sign up (shown alone, without sidebar and header) ----------
+
+function renderLogin() {
+	return `
+		<section class="auth-page">
+			<h1 class="page-title">Log in</h1>
+			<form class="account-form" data-form="login">
+				<input name="email" type="email" placeholder="Email" required>
+				<input name="password" type="password" placeholder="Password" required>
+				<button class="button" type="submit">Log in</button>
+			</form>
+			<button class="auth-link" type="button" data-action="open-register">Don't have an account? Sign up</button>
+			<button class="auth-link" type="button" data-action="go-home">Back</button>
+		</section>`
+}
+
+function renderRegister() {
+	return `
+		<section class="auth-page">
+			<h1 class="page-title">Sign up</h1>
+			<form class="account-form" data-form="register">
+				<input name="name" placeholder="Name" required>
+				<input name="email" type="email" placeholder="Email" required>
+				<input name="password" type="password" placeholder="Password" required>
+				<button class="button" type="submit">Sign up</button>
+			</form>
+			<button class="auth-link" type="button" data-action="login">Already have an account? Log in</button>
 		</section>`
 }
 
@@ -212,7 +252,9 @@ const VIEWS = {
 	home: renderHome,
 	degree: renderDegree,
 	course: renderCourse,
-	category: renderCategory
+	category: renderCategory,
+	login: renderLogin,
+	register: renderRegister
 }
 
 export async function renderView(state) {
