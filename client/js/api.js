@@ -1,4 +1,5 @@
 import { categories } from './mock-data.js'
+const server = 'http://10.17.0.241:3000' //vai ter q ser o ip da mv
 
 async function fetchJson(path) {
 	let response = await fetch(`${server}${path}`)
@@ -106,7 +107,7 @@ export async function getContent(contentId) {
 }
 
 async function postJson(path, body){
-let response = await fetch(`${SERVER}${path}`, {
+let response = await fetch(`${server}${path}`, {
 	method: 'POST',
 	headers: { 'Content-Type': 'application/json' },
 	body: JSON.stringify(body)
