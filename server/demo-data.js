@@ -1,6 +1,6 @@
 const { MongoClient } = require('mongodb')
 
-const URL = 'mongodb://localhost:27017'
+const URL = 'mongodb://localhost:1234'
 const DATABASE_NAME = 'studentdrive'
 
 const degrees = [
