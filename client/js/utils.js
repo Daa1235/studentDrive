@@ -1,33 +1,48 @@
-const DAY = 24 * 60 * 60 * 1000
-const ORDINALS = { 1: '1st', 2: '2nd', 3: '3rd' }
-const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+const day = 24 * 60 * 60 * 1000
+const ordinals = { 1: '1st', 2: '2nd', 3: '3rd' }
+const html_escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 
-// Anything that comes from the database goes through here before it is put in the page
 export function escapeHtml(text) {
-	return String(text).replace(/[&<>"']/g, character => HTML_ESCAPES[character])
+	return String(text).replace(/[&<>"']/g, (character) => {
+		return html_escapes[character]
+	})
 }
 
 export function formatOrdinal(number) {
-	return ORDINALS[number] ?? `${number}th`
+	return ordinals[number] ?? `${number}th`
 }
 
 export function formatFileCount(count) {
-	return count === 1 ? '1 file' : `${count} files`
+	if (count === 0) {
+		return 'No files'
+	}
+	let label = 'files'
+	if (count === 1) {
+		label = 'file'
+	}
+	return `${count} ${label}`
 }
 
-export function formatTimeAgo(isoDate) {
-	let days = Math.floor((Date.now() - new Date(isoDate)) / DAY)
+export function formatTimeAgo(uploadedDate) {
+	let days = Math.floor((Date.now() - new Date(uploadedDate)) / day)
 
-	if (days < 1)
+	if (days < 1) {
 		return 'today'
-	if (days < 30)
+	} else if (days < 30) {
 		return `${days}d ago`
-	if (days < 365)
-		return `${Math.floor(days / 30)}mo ago`
-	return `${Math.floor(days / 365)}y ago`
+	} else if (days < 365) {
+		const months = Math.floor(days / 30)
+		return `${months}mo ago`
+	} else {
+		const years = Math.floor(days / 365)
+		return `${years}y ago`
+	}
 }
 
-// Only call this with a non-empty list
 export function getLatestYear(contents) {
-	return Math.max(...contents.map(content => new Date(content.uploadedAt).getFullYear()))
+	const years = contents.map((content) => {
+		const uploadedDate = new Date(content.uploadedAt)
+		return uploadedDate.getFullYear()
+	})
+	return Math.max(...years)
 }
