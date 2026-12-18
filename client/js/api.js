@@ -1,7 +1,7 @@
 // Talks to the server. Degrees, courses and contents come from MongoDB.
 // User and categories are still fixed in mock-data.js for now.
 
-import { user, categories } from './mock-data.js'
+import { categories } from './mock-data.js'
 
 // Change this one line when the server moves to the department's VM
 const SERVER = 'http://localhost:3000'
@@ -18,8 +18,9 @@ async function fetchJson(path) {
 	return await response.json()
 }
 
+//The logged in user is kept in localStorage (null if no one is logged in)
 export async function getUser() {
-	return user
+	return JSON.parse(localStorage.getItem('user'))
 }
 
 export async function getCategories() {
@@ -87,4 +88,31 @@ export async function getContentsOfCourse(courseId, categoryId = null) {
 
 export async function getContent(contentId) {
 	return await fetchJson(`/api/contents/${encodeURIComponent(contentId)}`)
+}
+
+async function postJson(path, body){
+let response = await fetch(`${SERVER}${path}`, {
+	method: 'POST',
+	headers: { 'Content-Type': 'application/json' },
+	body: JSON.stringify(body)
+})
+let data = await response.json()
+if(!response.ok)
+	throw new Error(data.error)
+return data
+}
+// Registers a new user and logs them in
+export async function login(email, password) {
+	let user = await postJson('/api/login', { email, password })
+	localStorage.setItem('user', JSON.stringify(user))
+}
+
+//registers a new register
+export async function register(name, email, password) {
+	let user = await postJson('/api/register', { name, email, password })
+	localStorage.setItem('user', JSON.stringify(user))
+}
+
+export function logout(){
+	localStorage.removeItem('user')
 }

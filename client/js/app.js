@@ -1,4 +1,4 @@
-import { getContent, getCourse } from './api.js'
+import { getContent, getCourse, getUser, login, register, logout } from './api.js'
 import { renderSidebar } from './sidebar.js'
 import { renderHeader, renderView, renderDrawerContent } from './views.js'
 
@@ -22,8 +22,13 @@ const state = {
 async function main() {
 	document.addEventListener('click', handleClick)
 	document.addEventListener('keydown', handleKeydown)
-
+	document.addEventListener('submit', handleSubmit)
 	elements.header.innerHTML = await renderHeader()
+
+	// Nobody logged in yet: start on the login page instead of home
+	if (!await getUser())
+		state.view = 'login'
+
 	await render()
 }
 
@@ -37,6 +42,10 @@ async function render() {
 
 	elements.main.innerHTML = await renderView(state)
 	elements.main.scrollTop = 0
+
+	// Login and sign up are shown alone: the CSS hides the sidebar and header
+	let isAuthPage = state.view === 'login' || state.view === 'register'
+	document.querySelector('.app').classList.toggle('only-main', isAuthPage)
 
 	closeDrawer()
 }
@@ -96,7 +105,17 @@ const actions = {
 		categoryId: element.dataset.categoryId
 	}),
 	'open-content': element => openDrawer(element.dataset.contentId),
-	'close-drawer': () => closeDrawer()
+	'close-drawer': () => closeDrawer(),
+	'toggle-menu': () => {
+		let menu = document.querySelector('.account-menu')
+		menu.hidden = !menu.hidden
+	},
+	'login': () => navigate('login'),
+	'open-register': () => navigate('register'),
+	'logout': () => {
+		logout()
+		updatePage()
+	}
 }
 
 async function handleClick(event) {
@@ -115,3 +134,26 @@ function handleKeydown(event) {
 }
 
 main()
+
+async function updatePage() {
+	elements.header.innerHTML = await renderHeader()
+	await navigate('home')
+}
+
+async function handleSubmit(event) {
+	event.preventDefault() // stop the page from reloading
+
+	let form = event.target
+	let fields = Object.fromEntries(new FormData(form))
+
+	try {
+		if (form.dataset.form === 'login')
+			await login(fields.email, fields.password)
+		else
+			await register(fields.name, fields.email, fields.password)
+
+		await updatePage()
+	} catch (error) {
+		alert(error.message)
+	}
+}

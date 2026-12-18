@@ -38,6 +38,12 @@ header {
 	background-color: #d9d9d9;
 }
 
+/* Blue circle when someone is logged in */
+.profile.is-logged-in {
+	background-color: var(--color-accent);
+	border-color: var(--color-accent);
+}
+
 .user-name {
 	font-weight: 300;
 	font-size: 20px;
@@ -54,4 +60,67 @@ main {
 	flex-direction: column;
 	gap: 20px;
 	max-width: 1000px;
+}
+
+.account{
+position: relative;
+}
+
+.account-menu {
+	position: absolute;
+	top: 55px;
+	right: 0;
+	z-index: 10;
+	padding: 10px 15px;
+	border: 1px solid var(--color-border);
+	border-radius: 8px;
+	background-color: var(--color-surface);
+	white-space: nowrap;
+}
+
+.account-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	max-width: 320px;
+}
+
+.account-form input {
+	height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--color-border-strong);
+	border-radius: 8px;
+	font: inherit;
+}
+/* Login and sign up: hide the sidebar and the header, center the form */
+
+.app.only-main {
+	grid-template-columns: 1fr;
+	grid-template-rows: 1fr;
+	grid-template-areas: 'main';
+}
+
+.app.only-main .sidebar,
+.app.only-main .header {
+	display: none;
+}
+
+/* Lets the form be centered in height too (see margin: auto in .auth-page) */
+.app.only-main .main {
+	display: flex;
+}
+
+.auth-page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	width: 320px;
+	margin: auto;
+	text-align: center;
+}
+
+.auth-link {
+	text-align: center;
+	font-size: 14px;
+	color: var(--color-accent);
 }
