@@ -7,7 +7,9 @@ import {
 	logout,
 	answerInvite,
 	sendInvite,
-	addCourse
+	addCourse,
+	addDegree,
+	getDegree
 } from './api.js'
 
 import {
@@ -27,7 +29,8 @@ const elements = {
 	drawer: document.querySelector('#drawer'),
 	backdrop: document.querySelector('#drawer-backdrop'),
 	inviteBox: document.querySelector('#invite-box'),
-	courseBox: document.querySelector('#course-box')
+	courseBox: document.querySelector('#course-box'),
+	degreeBox: document.querySelector('#degree-box')
 }
 
 const state = {
@@ -197,13 +200,23 @@ const actions = {
 	},
 	'close-invite': function () {
 		elements.inviteBox.close()
-	}
-	,
+	},
 	'open-add-course': function () {
 		elements.courseBox.showModal()
 	},
 	'close-add-course': function () {
 		elements.courseBox.close()
+	},
+	'open-add-course': async function () {
+		let degree = await getDegree(state.degreeId)
+		document.querySelector('[name="year"]').max = degree.years
+		elements.courseBox.showModal()
+	},
+	'open-create-degree': function () {
+		elements.degreeBox.showModal()
+	},
+	'close-create-degree': function () {
+		elements.degreeBox.close()
 	}
 }
 
@@ -243,6 +256,20 @@ async function handleSubmit(event) {
 			form.reset()
 			elements.inviteBox.close()
 			alert('Invite sent')
+			return
+		}
+
+		if (form.dataset.form === 'degree') {
+			let degree = await addDegree({
+				name: fields.name,
+				short: fields.short,
+				level: fields.level,
+				years: Number(fields.years),
+				ects: Number(fields.ects)
+			})
+			form.reset()
+			elements.degreeBox.close()
+			await navigate('degree', { degreeId: degree.id })
 			return
 		}
 

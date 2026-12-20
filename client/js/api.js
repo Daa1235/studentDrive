@@ -183,3 +183,16 @@ export async function addCourse(degreeId, fields) {
 		required: fields.required
 	})
 }
+
+export async function addDegree(fields) {
+	let user = await getUser()
+
+	return await postJson('/api/degrees', {
+		from: user.email,
+		name: fields.name,
+		short: fields.short,
+		level: fields.level,
+		years: fields.years,
+		ects: fields.ects
+	})
+}

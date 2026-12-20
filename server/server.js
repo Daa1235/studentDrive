@@ -64,6 +64,8 @@ async function handlePost(collection, id, child, body) {
 		return await handleInvite(id, child, body)
 	if (collection === 'courses')
 		return await handleCourse(body)
+	if (collection === 'degrees')
+		return await handleDegree(body)
 
 	return await handleAccount(collection, body)
 }
@@ -87,6 +89,26 @@ async function handleCourse(body) {
 	let course = { id: crypto.randomUUID(), degreeId, year, semester, ects, required: Boolean(required), name: name.trim() }
 	await mongo.addCourse(course)
 	return { status: 200, data: course }
+}
+
+// POST /api/degrees
+async function handleDegree(body) {
+	let { from, name, short, level, years, ects } = body
+
+	if (!await mongo.findUser(from))
+		return { status: 403, data: { error: 'You need an account to create a degree' } }
+	if (!name || !name.trim() || !short || !short.trim())
+		return { status: 400, data: { error: 'The degree needs a name and a short name' } }
+	if (!['Bachelor', 'Master', 'Doctorate'].includes(level))
+		return { status: 400, data: { error: 'Invalid degree type' } }
+	if (!(years >= 1 && years <= 6))
+		return { status: 400, data: { error: 'Years must be between 1 and 6' } }
+	if (!(ects > 0))
+		return { status: 400, data: { error: 'ECTS must be a positive number' } }
+
+	let degree = { id: crypto.randomUUID(), short: short.trim().toUpperCase(), level, name: name.trim(), years, ects, members: [from] }
+	await mongo.addDegree(degree)
+	return { status: 200, data: degree }
 }
 
 // ---------- Accounts ----------

@@ -83,4 +83,8 @@ async function addCourse(course) {
 	await database.collection('courses').insertOne({ ...course })
 }
 
-module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent, findUser, addUser, getInvitesOf, getInvite, findInvite, addInvite, deleteInvite, addMember, addCourse}
+async function addDegree(degree) {
+	await database.collection('degrees').insertOne({ ...degree })
+}
+
+module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent, findUser, addUser, getInvitesOf, getInvite, findInvite, addInvite, deleteInvite, addMember, addCourse, addDegree}

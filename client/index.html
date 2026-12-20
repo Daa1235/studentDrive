@@ -48,6 +48,23 @@
 		</form>
 	</dialog>
 
+	<dialog id="degree-box" class="invite-box">
+		<form class="account-form" data-form="degree">
+			<h2 class="section-label">Create a degree</h2>
+			<input name="name" placeholder="Degree name" required>
+			<input name="short" placeholder="Short name (e.g. LDM)" maxlength="6" required>
+			<select name="level">
+				<option value="Bachelor">Bachelor</option>
+				<option value="Master">Master</option>
+				<option value="Doctorate">Doctorate</option>
+			</select>
+			<input name="years" type="number" min="1" max="6" placeholder="Years" required>
+			<input name="ects" type="number" min="1" placeholder="Total ECTS" required>
+			<button class="button" type="submit">Create degree</button>
+			<button class="auth-link" type="button" data-action="close-create-degree">Cancel</button>
+		</form>
+	</dialog>
+
 	<script type="module" src="js/app.js"></script>
 </body>
 

@@ -76,6 +76,6 @@ export async function renderSidebar(state) {
 			<p class="sidebar-school">${escapeHtml(user?.school ?? 'Universidade de Coimbra')}</p>
 			${items}
 		</nav>
-		<button class="button button--wide" type="button">Add a degree</button>
+		<button class="button button--wide" type="button" data-action="open-create-degree">Create a degree</button>
 	`
 }
