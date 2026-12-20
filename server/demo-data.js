@@ -1,11 +1,22 @@
 const { MongoClient } = require('mongodb')
+const crypto = require('crypto')
+
 
 const URL = 'mongodb://localhost:27017' //local:27017 VM:1234
 const DATABASE_NAME = 'studentdrive'
 
+function hash(password) {
+	return crypto.createHash('sha256').update(password).digest('hex')
+}
+
+const users = [
+	{ name: 'test1', email: 'test1@test.test', school: 'University of Coimbra', password: hash('test1') },
+	{ name: 'test2', email: 'test2@test.test', school: 'University of Coimbra', password: hash('test2') }
+]
+
 const degrees = [
-	{ id: 'ldm', short: 'LDM', level: 'Bachelor', name: 'Bachelor in Design and Multimedia', years: 3, ects: 180 },
-	{ id: 'mdm', short: 'MDM', level: 'Master', name: 'Master in Design and Multimedia', years: 2, ects: 120 }
+	{ id: 'ldm', short: 'LDM', level: 'Bachelor', name: 'Bachelor in Design and Multimedia', years: 3, ects: 180, members: ['test1@test.test'] },
+	{ id: 'mdm', short: 'MDM', level: 'Master', name: 'Master in Design and Multimedia', years: 2, ects: 120, members: ['test2@test.test'] },
 ]
 
 const courses = [
@@ -34,6 +45,7 @@ async function main() {
 	// Start from zero, so running the script twice doesn't duplicate anything
 	await database.dropDatabase()
 
+	await database.collection('users').insertMany(users)
 	await database.collection('degrees').insertMany(degrees)
 	await database.collection('courses').insertMany(courses)
 	await database.collection('contents').insertMany(contents)

@@ -12,8 +12,11 @@ async function connect() {
 }
 
 // { _id: 0 } hides MongoDB's internal id, so the client only sees our own "id" field
-async function getDegrees() {
-	return await database.collection('degrees').find({}, { projection: { _id: 0 } }).toArray()
+async function getDegrees(email) {
+	if (!email)
+		return []
+
+	return await database.collection('degrees').find({ members: email }, { projection: { _id: 0 } }).toArray()
 }
 
 async function getDegree(degreeId) {
@@ -52,5 +55,32 @@ async function addUser(user) {
 	await database.collection('users').insertOne({ ...user })
 }
 
+async function getInvitesOf(email) {
+	return await database.collection('invites').find({ to: email }, { projection: { _id: 0 } }).toArray()
+}
 
-module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent, findUser, addUser }
+async function getInvite(inviteId) {
+	return await database.collection('invites').findOne({ id: inviteId }, { projection: { _id: 0 } })
+}
+
+async function findInvite(degreeId, email) {
+	return await database.collection('invites').findOne({ degreeId: degreeId, to: email })
+}
+
+async function addInvite(invite) {
+	await database.collection('invites').insertOne({ ...invite })
+}
+
+async function deleteInvite(inviteId) {
+	await database.collection('invites').deleteOne({ id: inviteId })
+}
+
+async function addMember(degreeId, email) {
+	await database.collection('degrees').updateOne({ id: degreeId }, { $addToSet: { members: email } })
+}
+
+async function addCourse(course) {
+	await database.collection('courses').insertOne({ ...course })
+}
+
+module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent, findUser, addUser, getInvitesOf, getInvite, findInvite, addInvite, deleteInvite, addMember, addCourse}

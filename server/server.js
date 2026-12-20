@@ -26,10 +26,9 @@ async function serve(message, response) {
 		// '/api/degrees/ldm/courses' -> ['api', 'degrees', 'ldm', 'courses']
 		let [api, collection, id, child] = url.pathname.split('/').filter(part => part !== '').map(decodeURIComponent)
 
-		// /api/register and /api/login
 		if (message.method === 'POST') {
 			let body = await readBody(message)
-			let result = await handleAccount(collection, body)
+			let result = await handlePost(collection, id, child, body)
 			sendJson(response, result.status, result.data)
 			return
 		}
@@ -47,7 +46,8 @@ async function serve(message, response) {
 
 // Returns the data for one route, or null when the route (or the item) does not exist
 async function getData(collection, id, child, query) {
-	if (collection === 'degrees' && !id) return await mongo.getDegrees()
+	if (collection === 'degrees' && !id) return await mongo.getDegrees(query.get('user'))
+	if (collection === 'invites') return await mongo.getInvitesOf(query.get('user'))
 	if (collection === 'degrees' && !child) return await mongo.getDegree(id)
 	if (collection === 'degrees' && child === 'courses') return await mongo.getCoursesOfDegree(id)
 	if (collection === 'courses' && !child) return await mongo.getCourse(id)
@@ -55,6 +55,38 @@ async function getData(collection, id, child, query) {
 	if (collection === 'contents' && !child) return await mongo.getContent(id)
 
 	return null
+}
+
+// ---------- Posts ----------
+
+async function handlePost(collection, id, child, body) {
+	if (collection === 'invites')
+		return await handleInvite(id, child, body)
+	if (collection === 'courses')
+		return await handleCourse(body)
+
+	return await handleAccount(collection, body)
+}
+
+// POST /api/courses
+async function handleCourse(body) {
+	let { degreeId, from, name, year, semester, ects, required } = body
+	let degree = await mongo.getDegree(degreeId)
+
+	if (!degree || !degree.members.includes(from))
+		return { status: 403, data: { error: 'You are not a member of this degree' } }
+	if (!name || !name.trim())
+		return { status: 400, data: { error: 'The course needs a name' } }
+	if (!(year >= 1 && year <= degree.years))
+		return { status: 400, data: { error: `Year must be between 1 and ${degree.years}` } }
+	if (semester !== 1 && semester !== 2)
+		return { status: 400, data: { error: 'Semester must be 1 or 2' } }
+	if (!(ects > 0))
+		return { status: 400, data: { error: 'ECTS must be a positive number' } }
+
+	let course = { id: crypto.randomUUID(), degreeId, year, semester, ects, required: Boolean(required), name: name.trim() }
+	await mongo.addCourse(course)
+	return { status: 200, data: course }
 }
 
 // ---------- Accounts ----------
@@ -99,6 +131,40 @@ async function readBody(message) {
 	for await (const chunk of message)
 		text += chunk
 	return JSON.parse(text)
+}
+
+// ---------- Invites ----------
+
+// POST /api/invites (send) and POST /api/invites/:id/accept or /reject
+async function handleInvite(inviteId, action, body) {
+	if (!inviteId) {
+		let { degreeId, from, to } = body
+		let degree = await mongo.getDegree(degreeId)
+
+		if (!degree || !degree.members.includes(from))
+			return { status: 403, data: { error: 'You are not a member of this degree' } }
+		if (!await mongo.findUser(to))
+			return { status: 404, data: { error: 'No account with that email' } }
+		if (degree.members.includes(to))
+			return { status: 409, data: { error: 'That person is already a member' } }
+		if (await mongo.findInvite(degreeId, to))
+			return { status: 409, data: { error: 'That person was already invited' } }
+
+		await mongo.addInvite({ id: crypto.randomUUID(), degreeId, from, to })
+		return { status: 200, data: { ok: true } }
+	}
+
+	let invite = await mongo.getInvite(inviteId)
+	if (!invite)
+		return { status: 404, data: { error: 'Invite not found' } }
+	if (invite.to !== body.email)
+		return { status: 403, data: { error: 'This invite is not yours' } }
+
+	if (action === 'accept')
+		await mongo.addMember(invite.degreeId, invite.to)
+
+	await mongo.deleteInvite(inviteId)
+	return { status: 200, data: { ok: true } }
 }
 
 // ---------- Helpers ----------

@@ -30,7 +30,12 @@ export async function getCategory(categoryId) {
 }
 
 export async function getDegrees() {
-	return await fetchJson('/api/degrees')
+	let user = await getUser()
+	if (!user) {
+		return []
+	}
+
+	return await fetchJson(`/api/degrees?user=${encodeURIComponent(user.email)}`)
 }
 
 export async function getDegree(degreeId) {
@@ -116,14 +121,14 @@ async function postJson(path, body) {
 		body: JSON.stringify(body)
 	})
 	let data = await response.json()
-	if (!response.ok){
+	if (!response.ok) {
 		throw new Error(data.error)
 	}
 	return data
 }
 
 export async function login(email, password) {
-	let info={
+	let info = {
 		email: email,
 		password: password
 	}
@@ -132,7 +137,7 @@ export async function login(email, password) {
 }
 
 export async function register(name, email, password) {
-	let info={
+	let info = {
 		name: name,
 		email: email,
 		password: password
@@ -143,4 +148,38 @@ export async function register(name, email, password) {
 
 export function logout() {
 	localStorage.removeItem('user')
+}
+
+export async function getInvites() {
+	let user = await getUser()
+	return await fetchJson(`/api/invites?user=${encodeURIComponent(user.email)}`)
+}
+
+export async function sendInvite(degreeId, to) {
+	let user = await getUser()
+	await postJson('/api/invites', {
+		degreeId,
+		from: user.email,
+		to
+	})
+}
+
+export async function answerInvite(inviteId, action) {
+	let user = await getUser()
+	await postJson(`/api/invites/${encodeURIComponent(inviteId)}/${action}`, {
+		email: user.email
+	})
+}
+
+export async function addCourse(degreeId, fields) {
+	let user = await getUser()
+	return await postJson('/api/courses', {
+		degreeId: degreeId,
+		from: user.email,
+		name: fields.name,
+		year: fields.year,
+		semester: fields.semester,
+		ects: fields.ects,
+		required: fields.required
+	})
 }

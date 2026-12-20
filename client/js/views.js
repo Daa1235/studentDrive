@@ -7,7 +7,8 @@ import {
 	getCourse,
 	getCoursesOfDegree,
 	getStructureOfDegree,
-	getContentsOfCourse
+	getContentsOfCourse,
+	getInvites
 } from './api.js'
 
 import {
@@ -25,7 +26,8 @@ const views = {
 	course: renderCourse,
 	category: renderCategory,
 	login: renderLogin,
-	register: renderRegister
+	register: renderRegister,
+	invites: renderInvites
 }
 
 function renderBackButton() {
@@ -84,11 +86,16 @@ export async function renderHeader() {
 	let profile = 'profile'
 	let username = ''
 
-	let option = `<button class="header-button" type="button" data-action="login">Login</button>`
+	let option = ''
 	if (user) {
-		option = `<button class="header-button" type="button" data-action="logout">Logout</button>`
 		profile = 'profile is-logged-in'
 		username = escapeHtml(user.name)
+		option = `
+			<button class="header-button" type="button" data-action="open-invites">Invites</button>
+			<button class="header-button" type="button" data-action="logout">Logout</button>
+		`
+	} else {
+		option = `<button class="header-button" type="button" data-action="login">Login</button>`
 	}
 
 	return `
@@ -122,6 +129,10 @@ async function renderHome() {
 	let school = 'Universidade de Coimbra'
 	if (user) {
 		school = escapeHtml(user.school)
+	}
+
+	if (degrees.length === 0){
+		cards = renderEmptyState('You have no degrees yet. Create a new repo or ask someone to invite you to one.')
 	}
 
 	return `
@@ -210,13 +221,13 @@ async function renderDegree(state) {
 		`
 	}
 
-	if (years.length === 0){
+	if (years.length === 0) {
 		body = renderEmptyState('No courses in this degree yet.')
 	}
 
 	let actions = `
-		<button class="button" type="button">Add course</button>
-		<button class="button" type="button">Share</button>
+		<button class="button" type="button" data-action="open-add-course">Add course</button>
+		<button class="button" type="button" data-action="open-invite">Invite</button>
 	`
 
 	return `
@@ -245,7 +256,7 @@ async function renderCourse(state) {
 	}
 
 	let latest = renderEmptyState('Nothing uploaded yet.')
-	if (contents.length > 0){
+	if (contents.length > 0) {
 		let recentContent = contents.slice(0, latestQuantity)
 		latest = renderContentList(recentContent)
 	}
@@ -269,7 +280,7 @@ async function renderCategory(state) {
 	let contents = await getContentsOfCourse(course.id, category.id)
 
 	let list = renderEmptyState(`No ${category.label.toLowerCase()} uploaded yet.`)
-	if (contents.length > 0){
+	if (contents.length > 0) {
 		list = renderContentList(contents)
 	}
 
@@ -306,6 +317,35 @@ export function renderDrawerContent(content, course) {
 			</div>
 			<button class="button" type="button">Download</button>
 		</div>
+	`
+}
+
+
+async function renderInvites() {
+	let invites = await getInvites()
+	let rows = ''
+
+	for (const invite of invites) {
+		let degree = await getDegree(invite.degreeId)
+
+		rows += `
+			<div class="invite-row">
+				<span class="invite-text"><strong>${escapeHtml(invite.from)}</strong> invited you to ${escapeHtml(degree.name)}</span>
+				<button class="button" type="button" data-action="accept-invite" data-invite-id="${escapeHtml(invite.id)}">Accept</button>
+				<button class="button button--secondary" type="button" data-action="reject-invite" data-invite-id="${escapeHtml(invite.id)}">Reject</button>
+			</div>
+		`
+	}
+
+	if (invites.length === 0){
+		rows = renderEmptyState('No pending invites.')
+	}
+
+	return `
+		<section class="page">
+			${renderPageHeader('Invites')}
+			${rows}
+		</section>
 	`
 }
 

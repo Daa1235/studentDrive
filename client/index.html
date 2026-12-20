@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,6 +12,7 @@
 	<link rel="stylesheet" href="css/components.css">
 	<link rel="stylesheet" href="css/drawer.css">
 </head>
+
 <body>
 	<div class="app">
 		<aside id="sidebar" class="sidebar"></aside>
@@ -21,6 +23,32 @@
 	<div id="drawer-backdrop" class="drawer-backdrop" data-action="close-drawer"></div>
 	<aside id="drawer" class="drawer"></aside>
 
+	<dialog id="invite-box" class="invite-box">
+		<form class="account-form" data-form="invite">
+			<h2 class="section-label">Invite to this degree</h2>
+			<input name="email" type="email" placeholder="Email" required>
+			<button class="button" type="submit">Send invite</button>
+			<button class="auth-link" type="button" data-action="close-invite">Cancel</button>
+		</form>
+	</dialog>
+
+	<dialog id="course-box" class="invite-box">
+		<form class="account-form" data-form="course">
+			<h2 class="section-label">Add a course</h2>
+			<input name="name" placeholder="Course name" required>
+			<input name="year" type="number" min="1" placeholder="Year" required>
+			<select name="semester">
+				<option value="1">1st semester</option>
+				<option value="2">2nd semester</option>
+			</select>
+			<input name="ects" type="number" min="1" placeholder="ECTS" required>
+			<label><input name="isRequired" type="checkbox" checked> Required</label>
+			<button class="button" type="submit">Add course</button>
+			<button class="auth-link" type="button" data-action="close-add-course">Cancel</button>
+		</form>
+	</dialog>
+
 	<script type="module" src="js/app.js"></script>
 </body>
+
 </html>

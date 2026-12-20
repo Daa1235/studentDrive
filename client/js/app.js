@@ -4,7 +4,10 @@ import {
 	getUser,
 	login,
 	register,
-	logout
+	logout,
+	answerInvite,
+	sendInvite,
+	addCourse
 } from './api.js'
 
 import {
@@ -22,7 +25,9 @@ const elements = {
 	header: document.querySelector('#header'),
 	main: document.querySelector('#main'),
 	drawer: document.querySelector('#drawer'),
-	backdrop: document.querySelector('#drawer-backdrop')
+	backdrop: document.querySelector('#drawer-backdrop'),
+	inviteBox: document.querySelector('#invite-box'),
+	courseBox: document.querySelector('#course-box')
 }
 
 const state = {
@@ -39,16 +44,15 @@ async function main() {
 	document.addEventListener('submit', handleSubmit)
 	elements.header.innerHTML = await renderHeader()
 
-	let user = await getUser()
-	if (!user) {
-		state.view = 'login'
-	}
-
 	await render()
 }
 
 
 async function render() {
+	if (!await getUser() && state.view !== 'register') {
+		state.view = 'login'
+	}
+
 	let sidebarScroll = elements.sidebar.scrollTop
 	elements.sidebar.innerHTML = await renderSidebar(state)
 	elements.sidebar.scrollTop = sidebarScroll
@@ -105,6 +109,8 @@ async function goBack() {
 			degreeId: state.degreeId
 		})
 	} else if (state.view === 'degree') {
+		await navigate('home')
+	} else if (state.view === 'invites') {
 		await navigate('home')
 	}
 }
@@ -173,23 +179,48 @@ const actions = {
 	'logout': function () {
 		logout()
 		updatePage()
+	},
+	'open-invites': function () {
+		document.querySelector('.account-menu').hidden = true
+		return navigate('invites')
+	},
+	'accept-invite': async function (element) {
+		await answerInvite(element.dataset.inviteId, 'accept')
+		await navigate('invites')
+	},
+	'reject-invite': async function (element) {
+		await answerInvite(element.dataset.inviteId, 'reject')
+		await navigate('invites')
+	},
+	'open-invite': function () {
+		elements.inviteBox.showModal()
+	},
+	'close-invite': function () {
+		elements.inviteBox.close()
+	}
+	,
+	'open-add-course': function () {
+		elements.courseBox.showModal()
+	},
+	'close-add-course': function () {
+		elements.courseBox.close()
 	}
 }
 
 async function handleClick(event) {
 	let element = event.target.closest('[data-action]')
-	if (!element){
+	if (!element) {
 		return
 	}
 
 	let action = actions[element.dataset.action]
-	if (action){
+	if (action) {
 		await action(element)
 	}
 }
 
 function handleKeydown(event) {
-	if (event.key === 'Escape'){
+	if (event.key === 'Escape') {
 		closeDrawer()
 	}
 }
@@ -207,11 +238,34 @@ async function handleSubmit(event) {
 	let fields = Object.fromEntries(new FormData(form))
 
 	try {
-		if (form.dataset.form === 'login'){
+		if (form.dataset.form === 'invite') {
+			await sendInvite(state.degreeId, fields.email)
+			form.reset()
+			elements.inviteBox.close()
+			alert('Invite sent')
+			return
+		}
+
+		if (form.dataset.form === 'course') {
+			await addCourse(state.degreeId, {
+				name: fields.name,
+				year: Number(fields.year),
+				semester: Number(fields.semester),
+				ects: Number(fields.ects),
+				required: fields.isRequired === 'on'
+			})
+			form.reset()
+			elements.courseBox.close()
+			await render()
+			return
+		}
+
+		if (form.dataset.form === 'login') {
 			await login(fields.email, fields.password)
-		}else{
+		} else {
 			await register(fields.name, fields.email, fields.password)
 		}
+
 		await updatePage()
 	} catch (error) {
 		alert(error.message)

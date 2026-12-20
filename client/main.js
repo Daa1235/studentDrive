@@ -3,7 +3,7 @@ const path = require('path')
 
 function createWindow() {
 	let window = new BrowserWindow({
-		width: 600,//lower de width too 330
+		width: 1200,//lower de width too 330
 		height: 800,
 		minWidth: 530,
 		minHeight: 650
