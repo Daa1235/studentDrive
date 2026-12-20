@@ -21,7 +21,8 @@ header {
 }
 
 .search-bar {
-	flex: 1;
+	flex: 1 1 0;/*help to organize the elements*/
+	min-width:0;
 	height: 35px;
 	padding: 0 16px;
 	border: 1px solid var(--color-border-strong);
@@ -45,8 +46,7 @@ header {
 }
 
 .user-name {
-	font-weight: 300;
-	font-size: 20px;
+	display:none;
 }
 
 main {
@@ -101,12 +101,12 @@ position: relative;
 }
 
 .app.only-main .sidebar,
-.app.only-main .header {
+.app.only-main header {
 	display: none;
 }
 
 /* Lets the form be centered in height too (see margin: auto in .auth-page) */
-.app.only-main .main {
+.app.only-main main {
 	display: flex;
 }
 
@@ -123,4 +123,31 @@ position: relative;
 	text-align: center;
 	font-size: 14px;
 	color: var(--color-accent);
+}
+
+ /*if the scren is smaller than 1100 than aplly the under*/
+@media (max-width: 1100px){
+.app{
+grid-template-columns: var(--sidebar-width) minmax(0,1fr);
+}
+
+header{
+	padding:10px 16px;
+	gap:10px;
+}
+
+main{
+	min-width:0;
+	padding:24px 16px 32px;
+}
+
+.page{
+
+max-width:100%;
+}
+
+.user-name{
+display:none;
+}
+
 }

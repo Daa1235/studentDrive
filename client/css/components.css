@@ -272,3 +272,56 @@
 .badge--slideshow {
 	--badge-color: var(--color-slideshow);
 }
+
+@media (max-width: 1100px) {
+.degree-grid{
+	grid-template-columns: minmax(0,1fr);/*force the grid to have only 1, and 1fr stop of the columm ultrapass the size of window*/
+	gap:20px;
+}
+
+.degree-card{
+	width:100%;
+	min-width:0;
+	min-height:150px;
+	padding: 15px 18px;/*space between up and down*/
+}
+
+
+.degree-label{
+	font-size: 15px;
+	overflow-wrap: anywhere;/*if we have a long word or URL, we break for not explod the layout*/
+}
+
+.degree-name{
+	font-size: 22px;
+		overflow-wrap: anywhere;
+}
+
+.degree-count{
+			font-size: 16px;
+
+}
+
+.page-title{
+	font-size: 15px;
+}
+
+
+.page-title--large{
+	font-size: 10px;
+	overflow-wrap: anywhere;
+}
+
+
+.back-button{
+	width:30px;
+	height:30px;
+	font-size:20px;
+
+}
+
+.button{
+	padding: 8px 15px;
+	font-size: 13px;
+}
+}
