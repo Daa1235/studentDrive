@@ -38,11 +38,3 @@ export function formatTimeAgo(uploadedDate) {
 		return `${years}y ago`
 	}
 }
-
-export function getLatestYear(contents) {
-	const years = contents.map((content) => {
-		const uploadedDate = new Date(content.uploadedAt)
-		return uploadedDate.getFullYear()
-	})
-	return Math.max(...years)
-}

@@ -1,5 +1,5 @@
 import { categories } from './mock-data.js'
-const server = 'http://10.17.0.241:3000' //vai ter q ser o ip da mv
+const server = 'http://localhost:3000' //local:http://localhost:3000 VM:http://10.17.0.241:3000
 
 async function fetchJson(path) {
 	let response = await fetch(`${server}${path}`)
@@ -22,8 +22,8 @@ export async function getCategories() {
 }
 
 export async function getCategory(categoryId) {
-	for(const category of categories){
-		if(category.id===categoryId){
+	for (const category of categories) {
+		if (category.id === categoryId) {
 			return category
 		}
 	}
@@ -51,12 +51,12 @@ export async function getStructureOfDegree(degreeId) {
 
 	for (const course of degreeCourses) {
 		let year = null
-		for(const item of years){
-			if(item.number===course.year){
-				year=item
+		for (const item of years) {
+			if (item.number === course.year) {
+				year = item
 			}
 		}
-		if (year===null) {
+		if (year === null) {
 			year = {
 				number: course.year,
 				semesters: []
@@ -65,12 +65,12 @@ export async function getStructureOfDegree(degreeId) {
 		}
 
 		let semester = null
-		for(const item of year.semesters){
-			if(item.number===course.semester){
-				semester=item
+		for (const item of year.semesters) {
+			if (item.number === course.semester) {
+				semester = item
 			}
 		}
-		if (semester===null) {
+		if (semester === null) {
 			semester = {
 				number: course.semester,
 				courses: []
@@ -84,7 +84,7 @@ export async function getStructureOfDegree(degreeId) {
 	years.sort((a, b) => {
 		return a.number - b.number
 	})
-	for (const year of years){
+	for (const year of years) {
 		year.semesters.sort((a, b) => {
 			return a.number - b.number
 		})
@@ -95,7 +95,7 @@ export async function getStructureOfDegree(degreeId) {
 export async function getContentsOfCourse(courseId, categoryId = null) {
 	let path = `/api/courses/${encodeURIComponent(courseId)}/contents`
 
-	if (categoryId !== null){
+	if (categoryId !== null) {
 		path += `?category=${encodeURIComponent(categoryId)}`
 	}
 
@@ -103,32 +103,44 @@ export async function getContentsOfCourse(courseId, categoryId = null) {
 }
 
 export async function getContent(contentId) {
-	return await fetchJson(`/api/contents/${encodeURIComponent(contentId)}`)
+	let content = `/api/contents/${encodeURIComponent(contentId)}`
+	return await fetchJson(content)
 }
 
-async function postJson(path, body){
-let response = await fetch(`${server}${path}`, {
-	method: 'POST',
-	headers: { 'Content-Type': 'application/json' },
-	body: JSON.stringify(body)
-})
-let data = await response.json()
-if(!response.ok)
-	throw new Error(data.error)
-return data
+async function postJson(path, body) {
+	let response = await fetch(`${server}${path}`, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify(body)
+	})
+	let data = await response.json()
+	if (!response.ok){
+		throw new Error(data.error)
+	}
+	return data
 }
-// Registers a new user and logs them in
+
 export async function login(email, password) {
-	let user = await postJson('/api/login', { email, password })
+	let info={
+		email: email,
+		password: password
+	}
+	let user = await postJson('/api/login', info)
 	localStorage.setItem('user', JSON.stringify(user))
 }
 
-//registers a new register
 export async function register(name, email, password) {
-	let user = await postJson('/api/register', { name, email, password })
+	let info={
+		name: name,
+		email: email,
+		password: password
+	}
+	let user = await postJson('/api/register', info)
 	localStorage.setItem('user', JSON.stringify(user))
 }
 
-export function logout(){
+export function logout() {
 	localStorage.removeItem('user')
 }

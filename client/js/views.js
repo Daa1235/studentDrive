@@ -9,14 +9,27 @@ import {
 	getStructureOfDegree,
 	getContentsOfCourse
 } from './api.js'
-import { escapeHtml, formatOrdinal, formatFileCount, formatTimeAgo, getLatestYear } from './utils.js'
 
-const LATEST_COUNT = 5
+import {
+	escapeHtml,
+	formatOrdinal,
+	formatFileCount,
+	formatTimeAgo,
+} from './utils.js'
 
-// ---------- Small reusable pieces ----------
+const latestQuantity = 5
+
+const views = {
+	home: renderHome,
+	degree: renderDegree,
+	course: renderCourse,
+	category: renderCategory,
+	login: renderLogin,
+	register: renderRegister
+}
 
 function renderBackButton() {
-	return '<button class="back-button" type="button" data-action="back" aria-label="Go back">&lsaquo;</button>'
+	return '<button class="back-button" type="button" data-action="back">&lsaquo;</button>'
 }
 
 function renderPageHeader(title, actions = '') {
@@ -25,7 +38,8 @@ function renderPageHeader(title, actions = '') {
 			${renderBackButton()}
 			<h1 class="page-title">${escapeHtml(title)}</h1>
 			${actions}
-		</header>`
+		</header>
+	`
 }
 
 function renderBadge(kind) {
@@ -37,7 +51,10 @@ function renderEmptyState(message) {
 }
 
 function renderCourseInfo(course) {
-	let requirement = course.required ? 'Required' : 'Optional'
+	let requirement = 'Optional'
+	if (course.required) {
+		requirement = 'Required'
+	}
 	return `<p class="page-info">${formatOrdinal(course.year)} year · ${formatOrdinal(course.semester)} semester · ${course.ects} ECTS · ${requirement}</p>`
 }
 
@@ -48,38 +65,42 @@ function renderContentRow(content) {
 			<span class="content-title">${escapeHtml(content.title)}</span>
 			<span class="content-meta">${escapeHtml(content.author)}</span>
 			<span class="content-meta">${formatTimeAgo(content.uploadedAt)}</span>
-		</button>`
+		</button>
+	`
 }
 
 function renderContentList(contents) {
 	let rows = ''
-
-	for (const content of contents)
+	for (const content of contents) {
 		rows += renderContentRow(content)
-
+	}
 	return `<div class="content-list">${rows}</div>`
 }
 
-// ---------- Header (same on every page) ----------
 
 export async function renderHeader() {
 	let user = await getUser()
 
-	let option = user
+	let profile = 'profile'
+	let username = ''
 
-	? `<button class="header-button" type="button" data-action="logout">Logout</button>`
-	: `<button class="header-button" type="button" data-action="login">Login</button>`
-	
+	let option = `<button class="header-button" type="button" data-action="login">Login</button>`
+	if (user) {
+		option = `<button class="header-button" type="button" data-action="logout">Logout</button>`
+		profile = 'profile is-logged-in'
+		username = escapeHtml(user.name)
+	}
+
 	return `
-	<input class="search-bar" type="search" placeholder="Search" aria-label="Search">
+		<input class="search-bar" type="search" placeholder="Search">
 		<div class="account">
-			<button class="profile ${user ? 'is-logged-in' : ''}" type="button" data-action="toggle-menu" aria-label="Account"></button>
+			<button class="profile ${profile}" type="button" data-action="toggle-menu"></button>
 			<div class="account-menu" hidden>${option}</div>
 		</div>
-		<span class="user-name">${user ? escapeHtml(user.name) : ''}</span>`
+		<span class="user-name">${username}</span>
+	`
 }
 
-// ---------- Views ----------
 
 async function renderHome() {
 	let user = await getUser()
@@ -94,20 +115,24 @@ async function renderHome() {
 				<span class="degree-label">${escapeHtml(degree.level)} · ${degree.years} years · ${degree.ects} ECTS</span>
 				<span class="degree-name">${escapeHtml(degree.name)}</span>
 				<span class="degree-count">${degreeCourses.length} courses</span>
-			</button>`
+			</button>
+		`
 	}
 
-	
+	let school = 'Universidade de Coimbra'
+	if (user) {
+		school = escapeHtml(user.school)
+	}
 
 	return `
 		<section class="page">
-			<p class="eyebrow">${escapeHtml(user?.school ?? 'Universidade de Coimbra')}</p>
+			<p class="eyebrow">${school}</p>
 			<h1 class="page-title page-title--large">Your degrees:</h1>
 			<div class="degree-grid">${cards}</div>
-		</section>`
+		</section>
+	`
 }
 
-// ---------- Login and sign up (shown alone, without sidebar and header) ----------
 
 function renderLogin() {
 	return `
@@ -120,7 +145,8 @@ function renderLogin() {
 			</form>
 			<button class="auth-link" type="button" data-action="open-register">Don't have an account? Sign up</button>
 			<button class="auth-link" type="button" data-action="go-home">Back</button>
-		</section>`
+		</section>
+	`
 }
 
 function renderRegister() {
@@ -134,7 +160,8 @@ function renderRegister() {
 				<button class="button" type="submit">Sign up</button>
 			</form>
 			<button class="auth-link" type="button" data-action="login">Already have an account? Log in</button>
-		</section>`
+		</section>
+	`
 }
 
 async function renderDegree(state) {
@@ -151,43 +178,53 @@ async function renderDegree(state) {
 			for (const course of semester.courses) {
 				let files = await getContentsOfCourse(course.id)
 
+				let requirement = 'Optional'
+				if (course.required) {
+					requirement = 'Required'
+				}
+
 				rows += `
 					<button class="course-row" type="button" data-action="open-course" data-course-id="${escapeHtml(course.id)}">
 						<span class="course-name">
 							${escapeHtml(course.name)}
-							<span class="course-meta">${course.ects} ECTS · ${course.required ? 'Required' : 'Optional'}</span>
+							<span class="course-meta">${course.ects} ECTS · ${requirement}</span>
 						</span>
 						<span class="course-meta">${formatFileCount(files.length)}</span>
-					</button>`
+					</button>
+				`
 			}
 
 			semesters += `
 				<div class="semester">
-					<h3 class="section-label">Semester ${semester.number}</h3>
+					<h3 class="section-label">${formatOrdinal(semester.number)} Semester</h3>
 					<div class="course-list">${rows}</div>
-				</div>`
+				</div>
+			`
 		}
 
 		body += `
 			<section class="year">
 				<h2 class="year-title">${formatOrdinal(year.number)} year</h2>
 				${semesters}
-			</section>`
+			</section>
+		`
 	}
 
-	if (years.length === 0)
+	if (years.length === 0){
 		body = renderEmptyState('No courses in this degree yet.')
+	}
 
-	// Cosmetic for now: no data-action, so clicking does nothing
 	let actions = `
 		<button class="button" type="button">Add course</button>
-		<button class="button" type="button">Share</button>`
+		<button class="button" type="button">Share</button>
+	`
 
 	return `
 		<section class="page">
 			${renderPageHeader(degree.name, actions)}
 			${body}
-		</section>`
+		</section>
+	`
 }
 
 async function renderCourse(state) {
@@ -198,22 +235,20 @@ async function renderCourse(state) {
 
 	for (const category of categories) {
 		let categoryContents = await getContentsOfCourse(course.id, category.id)
-		let latestYear = getLatestYear(categoryContents)
-		let summary = formatFileCount(categoryContents.length)
-
-		if (latestYear !== null)
-			summary += ` · latest ${latestYear}`
 
 		cards += `
 			<button class="category-card" type="button" data-action="open-category" data-category-id="${escapeHtml(category.id)}">
 				<span class="category-name">${escapeHtml(category.label)}</span>
-				<span class="category-summary">${summary}</span>
-			</button>`
+				<span class="category-summary">${formatFileCount(categoryContents.length)}</span>
+			</button>
+		`
 	}
 
 	let latest = renderEmptyState('Nothing uploaded yet.')
-	if (contents.length > 0)
-		latest = renderContentList(contents.slice(0, LATEST_COUNT))
+	if (contents.length > 0){
+		let recentContent = contents.slice(0, latestQuantity)
+		latest = renderContentList(recentContent)
+	}
 
 	return `
 		<section class="page">
@@ -224,7 +259,8 @@ async function renderCourse(state) {
 				<h2 class="section-label">Latest</h2>
 				${latest}
 			</section>
-		</section>`
+		</section>
+	`
 }
 
 async function renderCategory(state) {
@@ -233,8 +269,9 @@ async function renderCategory(state) {
 	let contents = await getContentsOfCourse(course.id, category.id)
 
 	let list = renderEmptyState(`No ${category.label.toLowerCase()} uploaded yet.`)
-	if (contents.length > 0)
+	if (contents.length > 0){
 		list = renderContentList(contents)
+	}
 
 	return `
 		<section class="page">
@@ -245,30 +282,17 @@ async function renderCategory(state) {
 				<button class="button" type="button">Upload</button>
 			</div>
 			${list}
-		</section>`
+		</section>
+	`
 }
 
-const VIEWS = {
-	home: renderHome,
-	degree: renderDegree,
-	course: renderCourse,
-	category: renderCategory,
-	login: renderLogin,
-	register: renderRegister
-}
-
-export async function renderView(state) {
-	return VIEWS[state.view](state)
-}
-
-// ---------- Drawer ----------
 
 export function renderDrawerContent(content, course) {
 	return `
 		<header class="drawer-header">
 			${renderBadge(content.kind)}
 			<span class="drawer-course">${escapeHtml(course.name)}</span>
-			<button class="drawer-close" type="button" data-action="close-drawer" aria-label="Close">&times;</button>
+			<button class="drawer-close" type="button" data-action="close-drawer">&times;</button>
 		</header>
 		<div class="drawer-body">
 			<div class="drawer-info">
@@ -281,5 +305,11 @@ export function renderDrawerContent(content, course) {
 				<div class="drawer-preview-area"></div>
 			</div>
 			<button class="button" type="button">Download</button>
-		</div>`
+		</div>
+	`
+}
+
+
+export async function renderView(state) {
+	return views[state.view](state)
 }

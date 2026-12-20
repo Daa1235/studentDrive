@@ -1,6 +1,6 @@
 const { MongoClient } = require('mongodb')
 
-const URL = 'mongodb://localhost:1234'
+const URL = 'mongodb://localhost:27017' //local:27017 VM:1234
 const DATABASE_NAME = 'studentdrive'
 
 const degrees = [
@@ -20,9 +20,9 @@ const courses = [
 ]
 
 const contents = [
-	{ id: 'content-1', courseId: 'introducao-programacao', categoryId: 'exams', kind: 'solution', title: '2023 Exam solutions', author: 'Duarte B.', uploadedAt: '2026-12-08', description: 'Step-by-step solutions for the 2023 exam.' },
-	{ id: 'content-2', courseId: 'introducao-programacao', categoryId: 'exams', kind: 'solution', title: 'Exam23 solutions', author: 'Duarte B.', uploadedAt: '2026-12-08', description: 'Alternative solutions for the 2023 exam.' },
-	{ id: 'content-3', courseId: 'introducao-programacao', categoryId: 'exams', kind: 'exam', title: 'Exam 2023', author: 'Duarte B.', uploadedAt: '2026-12-08', description: 'Full exam paper from 2023.' },
+	{ id: 'content-1', courseId: 'introducao-programacao', categoryId: 'exams', kind: 'solution', title: '2023 Exam solutions', author: 'Duarte B.', uploadedAt: '2026-10-28', description: 'Step-by-step solutions for the 2023 exam.' },
+	{ id: 'content-2', courseId: 'introducao-programacao', categoryId: 'exams', kind: 'solution', title: 'Exam23 solutions', author: 'Duarte B.', uploadedAt: '2026-12-11', description: 'Alternative solutions for the 2023 exam.' },
+	{ id: 'content-3', courseId: 'introducao-programacao', categoryId: 'exams', kind: 'exam', title: 'Exam 2023', author: 'Duarte B.', uploadedAt: '2026-11-18', description: 'Full exam paper from 2023.' },
 	{ id: 'content-4', courseId: 'introducao-programacao', categoryId: 'summaries', kind: 'summary', title: 'Content Resume', author: 'Duarte B.', uploadedAt: '2026-12-08', description: 'Summary of the whole semester.' }
 ]
 

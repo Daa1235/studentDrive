@@ -1,6 +1,21 @@
-import { getContent, getCourse, getUser, login, register, logout } from './api.js'
-import { renderSidebar } from './sidebar.js'
-import { renderHeader, renderView, renderDrawerContent } from './views.js'
+import {
+	getContent,
+	getCourse,
+	getUser,
+	login,
+	register,
+	logout
+} from './api.js'
+
+import {
+	renderSidebar
+} from './sidebar.js'
+
+import {
+	renderHeader,
+	renderView,
+	renderDrawerContent
+} from './views.js'
 
 const elements = {
 	sidebar: document.querySelector('#sidebar'),
@@ -10,7 +25,6 @@ const elements = {
 	backdrop: document.querySelector('#drawer-backdrop')
 }
 
-// Where the user currently is. home > degree > course > category (+ drawer on top)
 const state = {
 	view: 'home',
 	degreeId: null,
@@ -25,50 +39,76 @@ async function main() {
 	document.addEventListener('submit', handleSubmit)
 	elements.header.innerHTML = await renderHeader()
 
-	// Nobody logged in yet: start on the login page instead of home
-	if (!await getUser())
+	let user = await getUser()
+	if (!user) {
 		state.view = 'login'
+	}
 
 	await render()
 }
 
-// ---------- Rendering ----------
 
 async function render() {
 	let sidebarScroll = elements.sidebar.scrollTop
-
 	elements.sidebar.innerHTML = await renderSidebar(state)
 	elements.sidebar.scrollTop = sidebarScroll
 
 	elements.main.innerHTML = await renderView(state)
 	elements.main.scrollTop = 0
 
-	// Login and sign up are shown alone: the CSS hides the sidebar and header
-	let isAuthPage = state.view === 'login' || state.view === 'register'
-	document.querySelector('.app').classList.toggle('only-main', isAuthPage)
+	let isAuthPage = false
+	if (state.view === 'login' || state.view === 'register') {
+		isAuthPage = true
+	}
+
+	if (isAuthPage) {
+		document.querySelector('.app').classList.add('only-main')
+	} else {
+		document.querySelector('.app').classList.remove('only-main')
+	}
 
 	closeDrawer()
 }
 
 async function navigate(view, params = {}) {
 	state.view = view
-	state.degreeId = params.degreeId ?? null
-	state.courseId = params.courseId ?? null
-	state.categoryId = params.categoryId ?? null
+
+	if (params.degreeId) {
+		state.degreeId = params.degreeId
+	} else {
+		state.degreeId = null
+	}
+
+	if (params.courseId) {
+		state.courseId = params.courseId
+	} else {
+		state.courseId = null
+	}
+
+	if (params.categoryId) {
+		state.categoryId = params.categoryId
+	} else {
+		state.categoryId = null
+	}
 
 	await render()
 }
 
 async function goBack() {
-	if (state.view === 'category')
-		await navigate('course', { degreeId: state.degreeId, courseId: state.courseId })
-	else if (state.view === 'course')
-		await navigate('degree', { degreeId: state.degreeId })
-	else if (state.view === 'degree')
+	if (state.view === 'category') {
+		await navigate('course', {
+			degreeId: state.degreeId,
+			courseId: state.courseId
+		})
+	} else if (state.view === 'course') {
+		await navigate('degree', {
+			degreeId: state.degreeId
+		})
+	} else if (state.view === 'degree') {
 		await navigate('home')
+	}
 }
 
-// ---------- Drawer ----------
 
 async function openDrawer(contentId) {
 	let content = await getContent(contentId)
@@ -77,42 +117,60 @@ async function openDrawer(contentId) {
 	state.contentId = contentId
 	elements.drawer.innerHTML = renderDrawerContent(content, course)
 	elements.drawer.classList.add('is-open')
-	elements.drawer.setAttribute('aria-hidden', 'false')
 	elements.backdrop.classList.add('is-open')
 }
 
 function closeDrawer() {
 	state.contentId = null
 	elements.drawer.classList.remove('is-open')
-	elements.drawer.setAttribute('aria-hidden', 'true')
 	elements.backdrop.classList.remove('is-open')
 }
 
-// ---------- Events ----------
-// One listener for the whole page. Elements say what they do with data-action.
 
 const actions = {
-	'go-home': () => navigate('home'),
-	'back': () => goBack(),
-	'open-degree': element => navigate('degree', { degreeId: element.dataset.degreeId }),
-	'open-course': async element => {
+	'go-home': function () {
+		navigate('home')
+	},
+	'back': function () {
+		goBack()
+	},
+	'open-degree': function (element) {
+		navigate('degree', {
+			degreeId: element.dataset.degreeId
+		})
+	},
+	'open-course': async function (element) {
 		let course = await getCourse(element.dataset.courseId)
-		await navigate('course', { degreeId: course.degreeId, courseId: course.id })
+		await navigate('course', {
+			degreeId: course.degreeId,
+			courseId: course.id
+		})
 	},
-	'open-category': element => navigate('category', {
-		degreeId: state.degreeId,
-		courseId: state.courseId,
-		categoryId: element.dataset.categoryId
-	}),
-	'open-content': element => openDrawer(element.dataset.contentId),
-	'close-drawer': () => closeDrawer(),
-	'toggle-menu': () => {
-		let menu = document.querySelector('.account-menu')
-		menu.hidden = !menu.hidden
+	'open-category': function (element) {
+		let categoryId = element.dataset.categoryId
+		navigate('category', {
+			degreeId: state.degreeId,
+			courseId: state.courseId,
+			categoryId: categoryId
+		})
 	},
-	'login': () => navigate('login'),
-	'open-register': () => navigate('register'),
-	'logout': () => {
+	'open-content': function (element) {
+		openDrawer(element.dataset.contentId)
+	},
+	'close-drawer': function () {
+		closeDrawer()
+	},
+	'toggle-menu': function () {
+		let accountMenu = document.querySelector('.account-menu')
+		accountMenu.hidden = !accountMenu.hidden
+	},
+	'login': function () {
+		navigate('login')
+	},
+	'open-register': function () {
+		navigate('register')
+	},
+	'logout': function () {
 		logout()
 		updatePage()
 	}
@@ -120,20 +178,22 @@ const actions = {
 
 async function handleClick(event) {
 	let element = event.target.closest('[data-action]')
-	if (!element)
+	if (!element){
 		return
+	}
 
 	let action = actions[element.dataset.action]
-	if (action)
+	if (action){
 		await action(element)
+	}
 }
 
 function handleKeydown(event) {
-	if (event.key === 'Escape')
+	if (event.key === 'Escape'){
 		closeDrawer()
+	}
 }
 
-main()
 
 async function updatePage() {
 	elements.header.innerHTML = await renderHeader()
@@ -141,19 +201,22 @@ async function updatePage() {
 }
 
 async function handleSubmit(event) {
-	event.preventDefault() // stop the page from reloading
+	event.preventDefault()
 
 	let form = event.target
 	let fields = Object.fromEntries(new FormData(form))
 
 	try {
-		if (form.dataset.form === 'login')
+		if (form.dataset.form === 'login'){
 			await login(fields.email, fields.password)
-		else
+		}else{
 			await register(fields.name, fields.email, fields.password)
-
+		}
 		await updatePage()
 	} catch (error) {
 		alert(error.message)
 	}
 }
+
+
+main()

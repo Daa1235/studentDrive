@@ -1,6 +1,6 @@
 const { MongoClient } = require('mongodb')
 
-const URL = 'mongodb://localhost:1234' // use the port you start mongod with
+const URL = 'mongodb://localhost:27017' //local:27017 VM:1234
 const DATABASE_NAME = 'studentdrive'
 
 const client = new MongoClient(URL)
