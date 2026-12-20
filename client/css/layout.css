@@ -50,16 +50,13 @@ header {
 }
 
 main {
-	grid-area: main;
-	overflow-y: auto;
-	padding: 40px 50px 50px;
+	min-width:0;
+	padding:40px 50px 50px;
 }
 
 .page {
-	display: flex;
-	flex-direction: column;
-	gap: 20px;
-	max-width: 1000px;
+	 width: 100%;
+    max-width: none;
 }
 
 .account{
@@ -123,6 +120,14 @@ position: relative;
 	text-align: center;
 	font-size: 14px;
 	color: var(--color-accent);
+}
+
+.degree-grid,
+.degree-card{
+width:100%;
+max-width: none;
+min-width:0;
+
 }
 
  /*if the scren is smaller than 1100 than aplly the under*/
