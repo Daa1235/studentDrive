@@ -311,29 +311,6 @@ export function renderDrawerContent(content, course, votes, comments) {
 				<h2 class="drawer-title">${escapeHtml(content.title)}</h2>
 				<p class="drawer-meta">shared by ${escapeHtml(content.author)} · ${formatTimeAgo(content.uploadedAt)}</p>
 				<p class="drawer-description">${escapeHtml(content.description)}</p>
-				<div class="vote-buttons">
-					<button class="vote-button ${votes.viewerVote === 1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="1">
-					👍 ${votes.likes}
-					</button>
-					<button class="vote-button ${votes.viewerVote === -1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="-1">
-		👎 			${votes.dislikes}
-					</button>
-</div>
-<div class="comments">
-	<span class="section-label">Comments</span>
-	${comments.length === 0 ? '<p class="comment-empty">No comments yet</p>' : ''}
-	${comments.map(comment => `
-		<div class="comment">
-			<p class="comment-meta">${escapeHtml(comment.author)} · ${formatTimeAgo(comment.createdAt)}</p>
-			<p class="comment-text">${escapeHtml(comment.text)}</p>
-		</div>
-	`).join('')}<!-- this code will map all the comments and show them in the drawer -->
-	<form class="comment-form" data-form="comment">
-		<textarea name="text" placeholder="Write a comment..." maxlength="1000" required></textarea>
-		<button class="button" type="submit">Comment</button>
-	</form>
-</div>
-
 
 			</div>
 			<div class="drawer-preview">
@@ -341,6 +318,30 @@ export function renderDrawerContent(content, course, votes, comments) {
 				<div class="drawer-preview-area"></div>
 			</div>
 			<button class="button" type="button">Download</button>
+
+			<div class="vote-buttons">
+					<button class="vote-button ${votes.viewerVote === 1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="1">
+					👍 Like ${votes.likes}
+					</button>
+					<button class="vote-button ${votes.viewerVote === -1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="-1">
+					👎 Dislike ${votes.dislikes}
+					</button>
+			</div>
+			<div class="comments">
+				<span class="section-label">Comments</span>
+				${comments.length === 0 ? '<p class="comment-empty">No comments yet</p>' : ''}
+				${comments.map(comment => `
+			<div class="comment">
+				<p class="comment-meta">${escapeHtml(comment.author)} · ${formatTimeAgo(comment.createdAt)}</p>
+				<p class="comment-text">${escapeHtml(comment.text)}</p>
+			</div>
+				`).join('')}<!-- this code will map all the comments and show them in the drawer -->
+				<form class="comment-form" data-form="comment">
+				<textarea name="text" placeholder="Corrections, tips, questions..." maxlength="1000" required></textarea>
+				<button class="button" type="submit">→</button>
+				</form>
+			</div>
+
 		</div>
 	`
 }
@@ -358,6 +359,8 @@ async function renderInvites() {
 				<span class="invite-text"><strong>${escapeHtml(invite.from)}</strong> invited you to ${escapeHtml(degree.name)}</span>
 				<button class="button" type="button" data-action="accept-invite" data-invite-id="${escapeHtml(invite.id)}">Accept</button>
 				<button class="button button--secondary" type="button" data-action="reject-invite" data-invite-id="${escapeHtml(invite.id)}">Reject</button>
+
+				
 			</div>
 		`
 	}
