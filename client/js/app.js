@@ -1,15 +1,19 @@
 import {
-	getContent,
-	getCourse,
-	getUser,
-	login,
-	register,
-	logout,
-	answerInvite,
-	sendInvite,
-	addCourse,
-	addDegree,
-	getDegree
+getContent,
+getCourse,
+getUser,
+login,
+register,
+logout,
+answerInvite,
+sendInvite,
+addCourse,
+addDegree,
+getDegree,
+getContentVotes,
+setContentVote,
+getContentComments,
+addContentComment
 } from './api.js'
 
 import {
@@ -122,9 +126,13 @@ async function goBack() {
 async function openDrawer(contentId) {
 	let content = await getContent(contentId)
 	let course = await getCourse(content.courseId)
+	let votes = await getContentVotes(contentId)
+	let comments = await getContentComments(contentId)
+
 
 	state.contentId = contentId
-	elements.drawer.innerHTML = renderDrawerContent(content, course)
+
+	elements.drawer.innerHTML = renderDrawerContent(content, course, votes, comments)
 	elements.drawer.classList.add('is-open')
 	elements.backdrop.classList.add('is-open')
 }
@@ -168,6 +176,16 @@ const actions = {
 	},
 	'close-drawer': function () {
 		closeDrawer()
+	},
+	'vote': async function (element) {
+		let value = Number(element.dataset.value)
+		let current = element.classList.contains('is-active')
+		try {
+			await setContentVote(state.contentId, current ? 0 : value)
+			await openDrawer(state.contentId)
+		} catch (error) {
+			alert(error.message)
+		}
 	},
 	'toggle-menu': function () {
 		let accountMenu = document.querySelector('.account-menu')
@@ -286,6 +304,12 @@ async function handleSubmit(event) {
 			await render()
 			return
 		}
+
+		if (form.dataset.form === 'comment') {/*execute a condition only when the form is comment */
+	await addContentComment(state.contentId, fields.text)/*call the function to add comment */
+	await openDrawer(state.contentId)
+	return
+}
 
 		if (form.dataset.form === 'login') {
 			await login(fields.email, fields.password)

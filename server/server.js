@@ -54,21 +54,72 @@ async function getData(collection, id, child, query) {
 	if (collection === 'courses' && child === 'contents') return await mongo.getContentsOfCourse(id, query.get('category'))
 	if (collection === 'contents' && !child) return await mongo.getContent(id)
 
+		if(collection === 'contents' && child === 'votes') /* this codition is only true when we ask votes of the content votes */
+			return await mongo.getContentVotes(id, query.get('user'))/*only true when we ask votes about content*/
+
+		if (collection === 'contents' && child === 'comments')
+	return await mongo.getContentComments(id)
+
 	return null
 }
 
 // ---------- Posts ----------
 
 async function handlePost(collection, id, child, body) {
+	if (collection === 'contents' && child === 'comments')
+	return await handleContentComment(id, body)
+	if (collection === 'contents' && child === 'vote')/*execute a condition only when it is ask */
+		return await handleContentVote(id, body)/*call the function to validate the vote */
 	if (collection === 'invites')
 		return await handleInvite(id, child, body)
 	if (collection === 'courses')
 		return await handleCourse(body)
 	if (collection === 'degrees')
 		return await handleDegree(body)
-
 	return await handleAccount(collection, body)
+
 }
+
+//handel votes
+async function handleContentVote(contentId, body) {
+if(!await mongo.getContent(contentId))
+	return { status: 404, data: { error: 'Content not found' } }
+
+if (!body.email || !await mongo.findUser(body.email))
+	return { status: 403, data: { error: 'You need an account to vote' } }
+
+let value = Number(body.value)
+if (![1, -1, 0].includes(value))
+	return { status: 400, data: { error: 'Invalid vote value' } }
+
+await mongo.setContentVote(contentId, body.email, value)
+
+return {
+	status: 200,
+	data: await mongo.getContentVotes(contentId, body.email)
+}
+}
+
+async function handleContentComment(contentId, body) {/*this function get the user to data base for the comment */
+	if (!await mongo.getContent(contentId))
+		return { status: 404, data: { error: 'Content not found' } }
+
+	let user = body.email ? await mongo.findUser(body.email) : null
+	if (!user)
+		return { status: 403, data: { error: 'You need an account to comment' } }
+
+	let text = String(body.text || '').trim()
+	if (!text || text.length > 1000)
+		return { status: 400, data: { error: 'Invalid comment' } }
+
+	return { status: 201, data: await mongo.addContentComment(contentId, user, text) }
+}
+
+
+
+
+
+
 
 // POST /api/courses
 async function handleCourse(body) {

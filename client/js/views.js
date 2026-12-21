@@ -2,6 +2,7 @@ import {
 	getUser,
 	getCategories,
 	getCategory,
+	getContentVotes,
 	getDegrees,
 	getDegree,
 	getCourse,
@@ -298,8 +299,8 @@ async function renderCategory(state) {
 }
 
 
-export function renderDrawerContent(content, course) {
-	return `
+export function renderDrawerContent(content, course, votes, comments) {
+			return `
 		<header class="drawer-header">
 			${renderBadge(content.kind)}
 			<span class="drawer-course">${escapeHtml(course.name)}</span>
@@ -310,6 +311,30 @@ export function renderDrawerContent(content, course) {
 				<h2 class="drawer-title">${escapeHtml(content.title)}</h2>
 				<p class="drawer-meta">shared by ${escapeHtml(content.author)} · ${formatTimeAgo(content.uploadedAt)}</p>
 				<p class="drawer-description">${escapeHtml(content.description)}</p>
+				<div class="vote-buttons">
+					<button class="vote-button ${votes.viewerVote === 1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="1">
+					👍 ${votes.likes}
+					</button>
+					<button class="vote-button ${votes.viewerVote === -1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="-1">
+		👎 			${votes.dislikes}
+					</button>
+</div>
+<div class="comments">
+	<span class="section-label">Comments</span>
+	${comments.length === 0 ? '<p class="comment-empty">No comments yet</p>' : ''}
+	${comments.map(comment => `
+		<div class="comment">
+			<p class="comment-meta">${escapeHtml(comment.author)} · ${formatTimeAgo(comment.createdAt)}</p>
+			<p class="comment-text">${escapeHtml(comment.text)}</p>
+		</div>
+	`).join('')}<!-- this code will map all the comments and show them in the drawer -->
+	<form class="comment-form" data-form="comment">
+		<textarea name="text" placeholder="Write a comment..." maxlength="1000" required></textarea>
+		<button class="button" type="submit">Comment</button>
+	</form>
+</div>
+
+
 			</div>
 			<div class="drawer-preview">
 				<span class="section-label">Document preview</span>
@@ -348,7 +373,6 @@ async function renderInvites() {
 		</section>
 	`
 }
-
 
 export async function renderView(state) {
 	return views[state.view](state)
