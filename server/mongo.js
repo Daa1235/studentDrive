@@ -144,6 +144,10 @@ async function addDegree(degree) {
 	await database.collection('degrees').insertOne({ ...degree })
 }
 
+async function addContent(content) {
+	await database.collection('contents').insertOne({ ...content })
+}
+
 module.exports = {
 	connect,
 	getDegrees,
@@ -165,5 +169,6 @@ module.exports = {
 	getContentVotes,
 	setContentVote,
 	getContentComments,
-	addContentComment
+	addContentComment,
+	addContent
 }

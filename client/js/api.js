@@ -231,3 +231,12 @@ export async function addDegree(fields) {
 		ects: fields.ects
 	})
 }
+
+export async function addContent(courseId, fields) {
+	let user = await getUser()
+	return await postJson('/api/contents', {
+		courseId,
+		from: user.email,
+		...fields
+	})
+}

@@ -53,6 +53,10 @@ function renderEmptyState(message) {
 	return `<p class="empty-state">${escapeHtml(message)}</p>`
 }
 
+function renderDegreeInfo(degree) {
+	return `<p class="page-info">${escapeHtml(degree.level)} · ${degree.years} years · ${degree.ects} ECTS</p>`
+}
+
 function renderCourseInfo(course) {
 	let requirement = 'Optional'
 	if (course.required) {
@@ -84,29 +88,27 @@ function renderContentList(contents) {
 export async function renderHeader() {
 	let user = await getUser()
 
-	let profile = 'profile'
 	let username = ''
 	let initial = ''
 
 	let option = ''
 	if (user) {
-		profile = 'profile is-logged-in'
 		username = escapeHtml(user.name)
 		initial = escapeHtml(user.name.charAt(0).toUpperCase())
 		option = `
 			<p class="account-menu-name">${username}</p>
-			<button class="header-button" type="button" data-action="open-invites">Invites</button>
-			<button class="header-button" type="button" data-action="logout">Logout</button>
+			<button class="account-menu-item" type="button" data-action="open-invites">Invites</button>
+			<button class="account-menu-item" type="button" data-action="logout">Logout</button>
 		`
 	} else {
-		option = `<button class="header-button" type="button" data-action="login">Login</button>`
+		option = `<button class="account-menu-item" type="button" data-action="login">Login</button>`
 	}
 
 	return `
 		<input class="search-bar" type="search" placeholder="Search">
 		<div class="account">
 			<span class="user-name">${username}</span>
-			<button class="${profile}" type="button" data-action="toggle-menu">${initial}</button>
+			<button class="profile" type="button" data-action="toggle-menu">${initial}</button>
 			<div class="account-menu" hidden>${option}</div>
 		</div>
 	`
@@ -237,6 +239,7 @@ async function renderDegree(state) {
 	return `
 		<section class="page">
 			${renderPageHeader(degree.name, actions)}
+			${renderDegreeInfo(degree)}
 			${body}
 		</section>
 	`
@@ -271,7 +274,10 @@ async function renderCourse(state) {
 			${renderCourseInfo(course)}
 			<div class="category-grid">${cards}</div>
 			<section>
-				<h2 class="section-label">Latest</h2>
+				<div class="section-bar">
+					<h2 class="section-label">Latest</h2>
+					<button class="button" type="button" data-action="open-upload">Upload</button>
+				</div>
 				${latest}
 			</section>
 		</section>
@@ -294,7 +300,7 @@ async function renderCategory(state) {
 			${renderCourseInfo(course)}
 			<div class="section-bar">
 				<h2 class="section-label">${escapeHtml(category.label)}</h2>
-				<button class="button" type="button">Upload</button>
+				<button class="button" type="button" data-action="open-upload">Upload</button>
 			</div>
 			${list}
 		</section>

@@ -65,6 +65,22 @@
 		</form>
 	</dialog>
 
+	<dialog id="content-box" class="invite-box">
+		<form class="account-form" data-form="content">
+			<h2 class="section-label">Upload</h2>
+			<input name="title" placeholder="Name" required>
+			<input name="description" placeholder="Description">
+			<select name="kind">
+				<option value="exam">Exam</option>
+				<option value="solution">Exam solution</option>
+				<option value="summary">Summary</option>
+				<option value="slideshow">Slideshow</option>
+			</select>
+			<button class="button" type="submit">Upload</button>
+			<button class="auth-link" type="button" data-action="close-upload">Cancel</button>
+		</form>
+	</dialog>
+
 	<script type="module" src="js/app.js"></script>
 </body>
 

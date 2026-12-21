@@ -13,7 +13,8 @@ import {
 	getContentVotes,
 	setContentVote,
 	getContentComments,
-	addContentComment
+	addContentComment,
+	addContent
 } from './api.js'
 
 import {
@@ -34,7 +35,8 @@ const elements = {
 	backdrop: document.querySelector('#drawer-backdrop'),
 	inviteBox: document.querySelector('#invite-box'),
 	courseBox: document.querySelector('#course-box'),
-	degreeBox: document.querySelector('#degree-box')
+	degreeBox: document.querySelector('#degree-box'),
+	contentBox: document.querySelector('#content-box')
 }
 
 const state = {
@@ -257,7 +259,7 @@ const actions = {
 	'close-create-degree': function () {
 		elements.degreeBox.close()
 	},
-	'toggle-degree': element => {
+	'toggle-degree': function (element) {
 		let degreeId = element.dataset.degreeId
 
 		if (state.expandedDegreeId === degreeId) {
@@ -268,6 +270,12 @@ const actions = {
 
 		return updateSidebar()
 	},
+	'open-upload': function () {
+		elements.contentBox.showModal()
+	},
+	'close-upload': function () {
+		elements.contentBox.close()
+	}
 }
 
 async function handleClick(event) {
@@ -345,6 +353,18 @@ async function handleSubmit(event) {
 		if (form.dataset.form === 'comment') {
 			await addContentComment(state.contentId, fields.text)
 			await openDrawer(state.contentId)
+			return
+		}
+
+		if (form.dataset.form === 'content') {
+			await addContent(state.courseId, {
+				title: fields.title,
+				description: fields.description,
+				kind: fields.kind
+			})
+			form.reset()
+			elements.contentBox.close()
+			await render()
 			return
 		}
 

@@ -4,6 +4,13 @@ const mongo = require('./mongo')
 
 const PORT = 3000
 
+const categories = {
+	exam: 'exams',
+	solution: 'exams',
+	summary: 'summaries',
+	slideshow: 'slideshows'
+}
+
 async function main() {
 	await mongo.connect()
 	http.createServer(serve).listen(PORT)
@@ -79,8 +86,8 @@ async function getData(collection, id, child, query) {
 		return await mongo.getInvitesOf(query.get('user'))
 	}
 
-	if (collection === 'contents' && child === 'votes') /* this codition is only true when we ask votes of the content votes */
-		return await mongo.getContentVotes(id, query.get('user'))/*only true when we ask votes about content*/
+	if (collection === 'contents' && child === 'votes')
+		return await mongo.getContentVotes(id, query.get('user'))
 
 	if (collection === 'contents' && child === 'comments')
 		return await mongo.getContentComments(id)
@@ -96,6 +103,9 @@ async function handlePost(collection, id, child, body) {
 	if (collection === 'contents' && child === 'vote') {
 		return await handleContentVote(id, body)
 	}
+	if (collection === 'contents') {
+		return await handleContent(body)
+	}
 	if (collection === 'invites') {
 		return await handleInvite(id, child, body)
 	}
@@ -110,19 +120,49 @@ async function handlePost(collection, id, child, body) {
 }
 
 
+async function handleContent(body) {
+	let { courseId, from, title, description, kind } = body
+	let user = await mongo.findUser(from)
+	let course = await mongo.getCourse(courseId)
+	let degree = course && await mongo.getDegree(course.degreeId)
+
+	if (!user || !degree || !degree.members.includes(from)) {
+		return { status: 403, data: { error: 'You are not a member of this degree' } }
+	}
+	if (!title || !title.trim()) {
+		return { status: 400, data: { error: 'The file needs a name' } }
+	}
+	if (!Object.keys(categories).includes(kind)) {
+		return { status: 400, data: { error: 'Invalid type of content' } }
+	}
+
+	let content = {
+		id: crypto.randomUUID(),
+		courseId,
+		categoryId: categories[kind],
+		kind,
+		title: title.trim(),
+		author: user.name,
+		uploadedAt: new Date().toISOString(),
+		description: (description || '').trim()
+	}
+	await mongo.addContent(content)
+	return { status: 200, data: content }
+}
+
 async function handleContentVote(contentId, body) {
-	if (!await mongo.getContent(contentId)){
+	if (!await mongo.getContent(contentId)) {
 		return { status: 404, data: { error: 'Content not found' } }
 	}
-	if (!body.email || !await mongo.findUser(body.email)){
+	if (!body.email || !await mongo.findUser(body.email)) {
 		return { status: 403, data: { error: 'You need an account to vote' } }
 	}
 
 	let value = Number(body.value)
-	if (![1, -1, 0].includes(value)){
+	if (![1, -1, 0].includes(value)) {
 		return { status: 400, data: { error: 'Invalid vote value' } }
 	}
-	
+
 	await mongo.setContentVote(contentId, body.email, value)
 
 	return {
@@ -132,7 +172,7 @@ async function handleContentVote(contentId, body) {
 }
 
 async function handleContentComment(contentId, body) {
-	if (!await mongo.getContent(contentId)){
+	if (!await mongo.getContent(contentId)) {
 		return { status: 404, data: { error: 'Content not found' } }
 	}
 
@@ -140,12 +180,12 @@ async function handleContentComment(contentId, body) {
 	if (body.email) {
 		user = await mongo.findUser(body.email)
 	}
-	if (!body.email || !user){
+	if (!body.email || !user) {
 		return { status: 403, data: { error: 'You need an account to comment' } }
 	}
 
 	let text = String(body.text || '').trim()
-	if (!text || text.length > 1000){
+	if (!text || text.length > 1000) {
 		return { status: 400, data: { error: 'Invalid comment' } }
 	}
 
