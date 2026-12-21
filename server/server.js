@@ -49,23 +49,23 @@ async function serve(message, response) {
 
 async function getData(collection, id, child, query) {
 	if (collection === 'degrees') {
-		if (!id){
+		if (!id) {
 			return await mongo.getDegrees(query.get('user'))
 		}
-		if (!child){
+		if (!child) {
 			return await mongo.getDegree(id)
 		}
-		if (child === 'courses'){
+		if (child === 'courses') {
 			return await mongo.getCoursesOfDegree(id)
 		}
 		return null
 	}
 
 	if (collection === 'courses') {
-		if (!child){
+		if (!child) {
 			return await mongo.getCourse(id)
 		}
-		if (child === 'contents'){
+		if (child === 'contents') {
 			return await mongo.getContentsOfCourse(id, query.get('category'))
 		}
 		return null
@@ -79,22 +79,80 @@ async function getData(collection, id, child, query) {
 		return await mongo.getInvitesOf(query.get('user'))
 	}
 
+	if (collection === 'contents' && child === 'votes') /* this codition is only true when we ask votes of the content votes */
+		return await mongo.getContentVotes(id, query.get('user'))/*only true when we ask votes about content*/
+
+	if (collection === 'contents' && child === 'comments')
+		return await mongo.getContentComments(id)
+
 	return null
 }
 
 
 async function handlePost(collection, id, child, body) {
-	if (collection === 'invites'){
+	if (collection === 'contents' && child === 'comments') {
+		return await handleContentComment(id, body)
+	}
+	if (collection === 'contents' && child === 'vote') {
+		return await handleContentVote(id, body)
+	}
+	if (collection === 'invites') {
 		return await handleInvite(id, child, body)
 	}
-	if (collection === 'courses'){
+	if (collection === 'courses') {
 		return await handleCourse(body)
 	}
-	if (collection === 'degrees'){
+	if (collection === 'degrees') {
 		return await handleDegree(body)
 	}
-	
 	return await handleAccount(collection, body)
+
+}
+
+
+async function handleContentVote(contentId, body) {
+	if (!await mongo.getContent(contentId)){
+		return { status: 404, data: { error: 'Content not found' } }
+	}
+	if (!body.email || !await mongo.findUser(body.email)){
+		return { status: 403, data: { error: 'You need an account to vote' } }
+	}
+
+	let value = Number(body.value)
+	if (![1, -1, 0].includes(value)){
+		return { status: 400, data: { error: 'Invalid vote value' } }
+	}
+	
+	await mongo.setContentVote(contentId, body.email, value)
+
+	return {
+		status: 200,
+		data: await mongo.getContentVotes(contentId, body.email)
+	}
+}
+
+async function handleContentComment(contentId, body) {
+	if (!await mongo.getContent(contentId)){
+		return { status: 404, data: { error: 'Content not found' } }
+	}
+
+	let user = null
+	if (body.email) {
+		user = await mongo.findUser(body.email)
+	}
+	if (!body.email || !user){
+		return { status: 403, data: { error: 'You need an account to comment' } }
+	}
+
+	let text = String(body.text || '').trim()
+	if (!text || text.length > 1000){
+		return { status: 400, data: { error: 'Invalid comment' } }
+	}
+
+	return {
+		status: 201,
+		data: await mongo.addContentComment(contentId, user, text)
+	}
 }
 
 async function handleCourse(body) {
@@ -170,7 +228,7 @@ async function handleAccount(action, body) {
 	let password = hash(body.password)
 
 	if (action === 'register') {
-		if (user){
+		if (user) {
 			return { status: 409, data: { error: 'That email is already registered' } }
 		}
 
@@ -185,7 +243,7 @@ async function handleAccount(action, body) {
 	}
 
 	if (action === 'login') {
-		if (!user || user.password !== password){
+		if (!user || user.password !== password) {
 			return { status: 401, data: { error: 'Wrong email or password' } }
 		}
 
@@ -205,7 +263,7 @@ function publicUser(user) {
 
 async function readBody(message) {
 	let text = ''
-	for await (const chunk of message){
+	for await (const chunk of message) {
 		text += chunk
 	}
 	return JSON.parse(text)

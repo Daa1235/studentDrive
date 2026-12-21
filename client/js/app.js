@@ -9,7 +9,11 @@ import {
 	sendInvite,
 	addCourse,
 	addDegree,
-	getDegree
+	getDegree,
+	getContentVotes,
+	setContentVote,
+	getContentComments,
+	addContentComment
 } from './api.js'
 
 import {
@@ -139,9 +143,13 @@ async function updateSidebar() {
 async function openDrawer(contentId) {
 	let content = await getContent(contentId)
 	let course = await getCourse(content.courseId)
+	let votes = await getContentVotes(contentId)
+	let comments = await getContentComments(contentId)
+
 
 	state.contentId = contentId
-	elements.drawer.innerHTML = renderDrawerContent(content, course)
+
+	elements.drawer.innerHTML = renderDrawerContent(content, course, votes, comments)
 	elements.drawer.classList.add('is-open')
 	elements.backdrop.classList.add('is-open')
 }
@@ -185,6 +193,20 @@ const actions = {
 	},
 	'close-drawer': function () {
 		closeDrawer()
+	},
+	'vote': async function (element) {
+		let value = Number(element.dataset.value)
+		let current = element.classList.contains('is-active')
+		try {
+			if (current) {
+				await setContentVote(state.contentId, 0)
+			} else {
+				await setContentVote(state.contentId, value)
+			}
+			await openDrawer(state.contentId)
+		} catch (error) {
+			alert(error.message)
+		}
 	},
 	'toggle-menu': function () {
 		let accountMenu = document.querySelector('.account-menu')
@@ -317,6 +339,12 @@ async function handleSubmit(event) {
 			form.reset()
 			elements.courseBox.close()
 			await render()
+			return
+		}
+
+		if (form.dataset.form === 'comment') {
+			await addContentComment(state.contentId, fields.text)
+			await openDrawer(state.contentId)
 			return
 		}
 

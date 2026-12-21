@@ -112,6 +112,18 @@ export async function getContent(contentId) {
 	return await fetchJson(content)
 }
 
+
+export async function getContentVotes(contentId) {
+	let user = await getUser()
+	let path = `/api/contents/${encodeURIComponent(contentId)}/votes`
+
+	if (user) {
+		path += `?user=${encodeURIComponent(user.email)}`
+	}
+	return await fetchJson(path)
+}
+
+
 async function postJson(path, body) {
 	let response = await fetch(`${server}${path}`, {
 		method: 'POST',
@@ -145,6 +157,29 @@ export async function register(name, email, password) {
 	let user = await postJson('/api/register', info)
 	localStorage.setItem('user', JSON.stringify(user))
 }
+
+export async function setContentVote(contentId, value) {
+	let user = await getUser()
+
+	if (!user) {
+		throw new Error('You need to be logged in to vote')
+	}
+	return await postJson(`/api/contents/${encodeURIComponent(contentId)}/vote`, { email: user.email, value })
+}
+
+
+export async function getContentComments(contentId) {
+	return await fetchJson(`/api/contents/${encodeURIComponent(contentId)}/comments`)
+}
+
+export async function addContentComment(contentId, text) {
+	let user = await getUser()
+	if (!user){
+		throw new Error('You need to be logged in to comment')
+	}
+	return await postJson(`/api/contents/${encodeURIComponent(contentId)}/comments`,{ email: user.email, text })
+}
+
 
 export function logout() {
 	localStorage.removeItem('user')

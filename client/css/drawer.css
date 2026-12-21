@@ -63,7 +63,7 @@
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
+	align-self: stretch;
 	gap: 30px;
 	padding: 10px 20px 30px;
 	overflow-y: auto;
@@ -107,4 +107,24 @@
 .drawer-preview-area {
 	flex: 1;
 	background-color: #d9d9d9;
+}
+.vote-buttons {
+	display: flex;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.vote-button {
+	padding: 6px 14px;
+	border: 1px solid #ccc;
+	border-radius: 999px;
+	background: white;
+	cursor: pointer;
+	font: inherit;
+}
+
+.vote-button.is-active {
+	border-color: #0a7cc1;
+	background: #e6f2fa;
+	color: #0a7cc1;
 }

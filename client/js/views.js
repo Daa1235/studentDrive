@@ -2,6 +2,7 @@ import {
 	getUser,
 	getCategories,
 	getCategory,
+	getContentVotes,
 	getDegrees,
 	getDegree,
 	getCourse,
@@ -301,7 +302,7 @@ async function renderCategory(state) {
 }
 
 
-export function renderDrawerContent(content, course) {
+export function renderDrawerContent(content, course, votes, comments) {
 	return `
 		<header class="drawer-header">
 			${renderBadge(content.kind)}
@@ -313,12 +314,36 @@ export function renderDrawerContent(content, course) {
 				<h2 class="drawer-title">${escapeHtml(content.title)}</h2>
 				<p class="drawer-meta">shared by ${escapeHtml(content.author)} · ${formatTimeAgo(content.uploadedAt)}</p>
 				<p class="drawer-description">${escapeHtml(content.description)}</p>
+
 			</div>
 			<div class="drawer-preview">
 				<span class="section-label">Document preview</span>
 				<div class="drawer-preview-area"></div>
 			</div>
 			<button class="button" type="button">Download</button>
+
+			<div class="vote-buttons">
+					<button class="vote-button ${votes.viewerVote === 1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="1">
+					👍 Like ${votes.likes}
+					</button>
+					<button class="vote-button ${votes.viewerVote === -1 ? 'is-active' : ''}" type="button" data-action="vote" data-value="-1">
+					👎 Dislike ${votes.dislikes}
+					</button>
+			</div>
+			<div class="comments">
+				<span class="section-label">Comments</span>
+				${comments.length === 0 ? '<p class="comment-empty">No comments yet</p>' : ''}
+				${comments.map(comment => `
+				<div class="comment">
+					<p class="comment-meta">${escapeHtml(comment.author)} · ${formatTimeAgo(comment.createdAt)}</p>
+					<p class="comment-text">${escapeHtml(comment.text)}</p>
+				</div>
+				`).join('')}
+				<form class="comment-form" data-form="comment">
+				<textarea name="text" placeholder="Corrections, tips, questions..." maxlength="1000" required></textarea>
+				<button class="button" type="submit">→</button>
+				</form>
+			</div>
 		</div>
 	`
 }
@@ -351,7 +376,6 @@ async function renderInvites() {
 		</section>
 	`
 }
-
 
 export async function renderView(state) {
 	return views[state.view](state)
