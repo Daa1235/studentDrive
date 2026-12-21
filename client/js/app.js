@@ -38,7 +38,8 @@ const state = {
 	degreeId: null,
 	courseId: null,
 	categoryId: null,
-	contentId: null
+	contentId: null,
+	expandedDegreeId: null
 }
 
 async function main() {
@@ -56,9 +57,7 @@ async function render() {
 		state.view = 'login'
 	}
 
-	let sidebarScroll = elements.sidebar.scrollTop
-	elements.sidebar.innerHTML = await renderSidebar(state)
-	elements.sidebar.scrollTop = sidebarScroll
+	await updateSidebar()
 
 	elements.main.innerHTML = await renderView(state)
 	elements.main.scrollTop = 0
@@ -79,6 +78,10 @@ async function render() {
 
 async function navigate(view, params = {}) {
 	state.view = view
+
+	if (params.degreeId) {
+		state.expandedDegreeId = params.degreeId
+	}
 
 	if (params.degreeId) {
 		state.degreeId = params.degreeId
@@ -116,6 +119,20 @@ async function goBack() {
 	} else if (state.view === 'invites') {
 		await navigate('home')
 	}
+}
+
+async function updateSidebar() {
+	let nav = elements.sidebar.querySelector('.sidebar-nav')
+	let scroll
+
+	if (nav) {
+		scroll = nav.scrollTop
+	} else {
+		scroll = 0
+	}
+
+	elements.sidebar.innerHTML = await renderSidebar(state)
+	elements.sidebar.querySelector('.sidebar-nav').scrollTop = scroll
 }
 
 
@@ -217,10 +234,26 @@ const actions = {
 	},
 	'close-create-degree': function () {
 		elements.degreeBox.close()
-	}
+	},
+	'toggle-degree': element => {
+		let degreeId = element.dataset.degreeId
+
+		if (state.expandedDegreeId === degreeId) {
+			state.expandedDegreeId = null
+		} else {
+			state.expandedDegreeId = degreeId
+		}
+
+		return updateSidebar()
+	},
 }
 
 async function handleClick(event) {
+	let menu = document.querySelector('.account-menu')
+	if (menu && !event.target.closest('.account')) {
+		menu.hidden = true
+	}
+
 	let element = event.target.closest('[data-action]')
 	if (!element) {
 		return
