@@ -1,34 +1,35 @@
 const { MongoClient } = require('mongodb')
 
 const URL = 'mongodb://localhost:27017' //local:27017 VM:1234
-const DATABASE_NAME = 'studentdrive'
+const database_name = 'studentdrive'
 
 const client = new MongoClient(URL)
 let database = null
 
 async function connect() {
 	await client.connect()
-	database = client.db(DATABASE_NAME)
+	database = client.db(database_name)
 }
 
-// { _id: 0 } hides MongoDB's internal id, so the client only sees our own "id" field
-async function getDegrees(email) {
-	if (!email)
-		return []
+const hideMongoId = { projection: { _id: 0 } }
 
-	return await database.collection('degrees').find({ members: email }, { projection: { _id: 0 } }).toArray()
+async function getDegrees(email) {
+	if (!email){
+		return []
+	}
+	return await database.collection('degrees').find({ members: email }, hideMongoId).toArray()
 }
 
 async function getDegree(degreeId) {
-	return await database.collection('degrees').findOne({ id: degreeId }, { projection: { _id: 0 } })
+	return await database.collection('degrees').findOne({ id: degreeId }, hideMongoId)
 }
 
 async function getCoursesOfDegree(degreeId) {
-	return await database.collection('courses').find({ degreeId: degreeId }, { projection: { _id: 0 } }).toArray()
+	return await database.collection('courses').find({ degreeId: degreeId }, hideMongoId).toArray()
 }
 
 async function getCourse(courseId) {
-	return await database.collection('courses').findOne({ id: courseId }, { projection: { _id: 0 } })
+	return await database.collection('courses').findOne({ id: courseId }, hideMongoId)
 }
 
 async function getContentsOfCourse(courseId, categoryId) {
@@ -37,18 +38,15 @@ async function getContentsOfCourse(courseId, categoryId) {
 		filter.categoryId = categoryId
 	}
 
-	return await database.collection('contents')
-		.find(filter, { projection: { _id: 0 } })
-		.sort({ uploadedAt: -1 })
-		.toArray()
+	return await database.collection('contents').find(filter, hideMongoId).sort({ uploadedAt: -1 }).toArray()
 }
 
 async function getContent(contentId) {
-	return await database.collection('contents').findOne({ id: contentId }, { projection: { _id: 0 } })
+	return await database.collection('contents').findOne({ id: contentId }, hideMongoId)
 }
 
 async function findUser(email) {
-	return await database.collection('users').findOne({ email: email }, { projection: { _id: 0 } })
+	return await database.collection('users').findOne({ email: email }, hideMongoId)
 }
 
 async function addUser(user) {
@@ -56,11 +54,11 @@ async function addUser(user) {
 }
 
 async function getInvitesOf(email) {
-	return await database.collection('invites').find({ to: email }, { projection: { _id: 0 } }).toArray()
+	return await database.collection('invites').find({ to: email }, hideMongoId).toArray()
 }
 
 async function getInvite(inviteId) {
-	return await database.collection('invites').findOne({ id: inviteId }, { projection: { _id: 0 } })
+	return await database.collection('invites').findOne({ id: inviteId }, hideMongoId)
 }
 
 async function findInvite(degreeId, email) {
@@ -87,4 +85,22 @@ async function addDegree(degree) {
 	await database.collection('degrees').insertOne({ ...degree })
 }
 
-module.exports = { connect, getDegrees, getDegree, getCoursesOfDegree, getCourse, getContentsOfCourse, getContent, findUser, addUser, getInvitesOf, getInvite, findInvite, addInvite, deleteInvite, addMember, addCourse, addDegree}
+module.exports = {
+	connect,
+	getDegrees,
+	getDegree,
+	getCoursesOfDegree,
+	getCourse,
+	getContentsOfCourse,
+	getContent,
+	findUser,
+	addUser,
+	getInvitesOf,
+	getInvite,
+	findInvite,
+	addInvite,
+	deleteInvite,
+	addMember,
+	addCourse,
+	addDegree
+}
