@@ -86,12 +86,15 @@ export async function renderHeader() {
 
 	let profile = 'profile'
 	let username = ''
+	let initial = ''
 
 	let option = ''
 	if (user) {
 		profile = 'profile is-logged-in'
 		username = escapeHtml(user.name)
+		initial = escapeHtml(user.name.charAt(0).toUpperCase())
 		option = `
+			<p class="account-menu-name">${username}</p>
 			<button class="header-button" type="button" data-action="open-invites">Invites</button>
 			<button class="header-button" type="button" data-action="logout">Logout</button>
 		`
@@ -102,10 +105,10 @@ export async function renderHeader() {
 	return `
 		<input class="search-bar" type="search" placeholder="Search">
 		<div class="account">
-			<button class="profile ${profile}" type="button" data-action="toggle-menu"></button>
+			<span class="user-name">${username}</span>
+			<button class="${profile}" type="button" data-action="toggle-menu">${initial}</button>
 			<div class="account-menu" hidden>${option}</div>
 		</div>
-		<span class="user-name">${username}</span>
 	`
 }
 
@@ -132,7 +135,7 @@ async function renderHome() {
 		school = escapeHtml(user.school)
 	}
 
-	if (degrees.length === 0){
+	if (degrees.length === 0) {
 		cards = renderEmptyState('You have no degrees yet. Create a new repo or ask someone to invite you to one.')
 	}
 
@@ -300,7 +303,7 @@ async function renderCategory(state) {
 
 
 export function renderDrawerContent(content, course, votes, comments) {
-			return `
+	return `
 		<header class="drawer-header">
 			${renderBadge(content.kind)}
 			<span class="drawer-course">${escapeHtml(course.name)}</span>
@@ -331,17 +334,16 @@ export function renderDrawerContent(content, course, votes, comments) {
 				<span class="section-label">Comments</span>
 				${comments.length === 0 ? '<p class="comment-empty">No comments yet</p>' : ''}
 				${comments.map(comment => `
-			<div class="comment">
-				<p class="comment-meta">${escapeHtml(comment.author)} · ${formatTimeAgo(comment.createdAt)}</p>
-				<p class="comment-text">${escapeHtml(comment.text)}</p>
-			</div>
-				`).join('')}<!-- this code will map all the comments and show them in the drawer -->
+				<div class="comment">
+					<p class="comment-meta">${escapeHtml(comment.author)} · ${formatTimeAgo(comment.createdAt)}</p>
+					<p class="comment-text">${escapeHtml(comment.text)}</p>
+				</div>
+				`).join('')}
 				<form class="comment-form" data-form="comment">
 				<textarea name="text" placeholder="Corrections, tips, questions..." maxlength="1000" required></textarea>
 				<button class="button" type="submit">→</button>
 				</form>
 			</div>
-
 		</div>
 	`
 }
@@ -359,13 +361,11 @@ async function renderInvites() {
 				<span class="invite-text"><strong>${escapeHtml(invite.from)}</strong> invited you to ${escapeHtml(degree.name)}</span>
 				<button class="button" type="button" data-action="accept-invite" data-invite-id="${escapeHtml(invite.id)}">Accept</button>
 				<button class="button button--secondary" type="button" data-action="reject-invite" data-invite-id="${escapeHtml(invite.id)}">Reject</button>
-
-				
 			</div>
 		`
 	}
 
-	if (invites.length === 0){
+	if (invites.length === 0) {
 		rows = renderEmptyState('No pending invites.')
 	}
 

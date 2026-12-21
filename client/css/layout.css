@@ -3,11 +3,12 @@
 .app {
 	display: grid;
 	grid-template-columns: var(--sidebar-width) 1fr;
-	grid-template-rows: var(--header-height) 1fr;
+	grid-template-rows: var(--header-height) minmax(0, 1fr);
 	grid-template-areas:
 		'sidebar header'
 		'sidebar main';
 	height: 100vh;
+	overflow: hidden;
 }
 
 header {
@@ -20,9 +21,22 @@ header {
 	border-bottom: 1px solid var(--color-border);
 }
 
+.header-button {
+	display: block;
+	width: 100%;
+	padding: 8px 12px;
+	border-radius: 8px;
+	font-size: 15px;
+}
+
+.header-button:hover {
+	background-color: var(--color-hover);
+}
+
 .search-bar {
-	flex: 1 1 0;/*help to organize the elements*/
-	min-width:0;
+	flex: 1 1 0;
+	/*help to organize the elements*/
+	min-width: 0;
 	height: 35px;
 	padding: 0 16px;
 	border: 1px solid var(--color-border-strong);
@@ -32,11 +46,16 @@ header {
 }
 
 .profile {
+	display: grid;
+	place-items: center;
 	width: 45px;
 	height: 45px;
 	border: 1px solid var(--color-border-strong);
 	border-radius: 50%;
 	background-color: #d9d9d9;
+	font-family: var(--font-heading);
+	font-size: 20px;
+	font-weight: 600;
 }
 
 /* Blue circle when someone is logged in */
@@ -46,33 +65,64 @@ header {
 }
 
 .user-name {
-	display:none;
+	font-weight: 300;
+	font-size: 20px;
 }
 
 main {
-	min-width:0;
-	padding:40px 50px 50px;
+	grid-area: main;
+	min-height: 0;
+	overflow-y: auto;
+	padding: 40px 50px 50px;
 }
 
 .page {
-	 width: 100%;
-    max-width: none;
+	width: 100%;
+	max-width: none;
 }
 
-.account{
-position: relative;
+.account {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
 }
 
 .account-menu {
 	position: absolute;
-	top: 55px;
+	top: calc(100% + 8px);
 	right: 0;
 	z-index: 10;
-	padding: 10px 15px;
+	display: flex;
+	flex-direction: column;
+	min-width: 200px;
+	padding: 8px;
 	border: 1px solid var(--color-border);
-	border-radius: 8px;
+	border-radius: 12px;
 	background-color: var(--color-surface);
-	white-space: nowrap;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Without this, "display: flex" would override the hidden attribute */
+.account-menu[hidden] {
+	display: none;
+}
+
+.account-menu-name {
+	margin-bottom: 4px;
+	padding: 8px 12px 10px;
+	border-bottom: 1px solid var(--color-border);
+	font-family: var(--font-heading);
+	font-weight: 600;
+}
+
+.account-menu-item {
+	padding: 8px 12px;
+	border-radius: 8px;
+}
+
+.account-menu-item:hover {
+	background-color: var(--color-hover);
 }
 
 .account-form {
@@ -89,6 +139,7 @@ position: relative;
 	border-radius: 8px;
 	font: inherit;
 }
+
 /* Login and sign up: hide the sidebar and the header, center the form */
 
 .app.only-main {
@@ -123,36 +174,36 @@ position: relative;
 }
 
 .degree-grid,
-.degree-card{
-width:100%;
-max-width: none;
-min-width:0;
+.degree-card {
+	width: 100%;
+	max-width: none;
+	min-width: 0;
 
 }
 
- /*if the scren is smaller than 1100 than aplly the under*/
-@media (max-width: 1100px){
-.app{
-grid-template-columns: var(--sidebar-width) minmax(0,1fr);
-}
+/*if the scren is smaller than 1100 than aplly the under*/
+@media (max-width: 1100px) {
+	.app {
+		grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+	}
 
-header{
-	padding:10px 16px;
-	gap:10px;
-}
+	header {
+		padding: 10px 16px;
+		gap: 10px;
+	}
 
-main{
-	min-width:0;
-	padding:24px 16px 32px;
-}
+	main {
+		min-width: 0;
+		padding: 24px 16px 32px;
+	}
 
-.page{
+	.page {
 
-max-width:100%;
-}
+		max-width: 100%;
+	}
 
-.user-name{
-display:none;
-}
+	.user-name {
+		display: none;
+	}
 
 }

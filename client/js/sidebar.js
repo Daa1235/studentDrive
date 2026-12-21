@@ -54,7 +54,7 @@ export async function renderSidebar(state) {
 		let tree = ''
 		let openDegree = ''
 
-		if (degree.id === state.degreeId) {
+		if (degree.id === state.expandedDegreeId) {
 			tree = await renderDegreeTree(degree, state)
 			openDegree = ' is-open'
 		}
@@ -62,7 +62,7 @@ export async function renderSidebar(state) {
 		items += `
 			<div class="sidebar-degree">
 				<button class="sidebar-degree-button${openDegree}" type="button"
-					data-action="open-degree" data-degree-id="${escapeHtml(degree.id)}"">
+					data-action="toggle-degree" data-degree-id="${escapeHtml(degree.id)}"">
 					<span class="chevron">&rsaquo;</span>${escapeHtml(degree.short)}
 				</button>
 				${tree}

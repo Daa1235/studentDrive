@@ -1,19 +1,19 @@
 import {
-getContent,
-getCourse,
-getUser,
-login,
-register,
-logout,
-answerInvite,
-sendInvite,
-addCourse,
-addDegree,
-getDegree,
-getContentVotes,
-setContentVote,
-getContentComments,
-addContentComment
+	getContent,
+	getCourse,
+	getUser,
+	login,
+	register,
+	logout,
+	answerInvite,
+	sendInvite,
+	addCourse,
+	addDegree,
+	getDegree,
+	getContentVotes,
+	setContentVote,
+	getContentComments,
+	addContentComment
 } from './api.js'
 
 import {
@@ -42,7 +42,8 @@ const state = {
 	degreeId: null,
 	courseId: null,
 	categoryId: null,
-	contentId: null
+	contentId: null,
+	expandedDegreeId: null
 }
 
 async function main() {
@@ -60,9 +61,7 @@ async function render() {
 		state.view = 'login'
 	}
 
-	let sidebarScroll = elements.sidebar.scrollTop
-	elements.sidebar.innerHTML = await renderSidebar(state)
-	elements.sidebar.scrollTop = sidebarScroll
+	await updateSidebar()
 
 	elements.main.innerHTML = await renderView(state)
 	elements.main.scrollTop = 0
@@ -83,6 +82,10 @@ async function render() {
 
 async function navigate(view, params = {}) {
 	state.view = view
+
+	if (params.degreeId) {
+		state.expandedDegreeId = params.degreeId
+	}
 
 	if (params.degreeId) {
 		state.degreeId = params.degreeId
@@ -120,6 +123,20 @@ async function goBack() {
 	} else if (state.view === 'invites') {
 		await navigate('home')
 	}
+}
+
+async function updateSidebar() {
+	let nav = elements.sidebar.querySelector('.sidebar-nav')
+	let scroll
+
+	if (nav) {
+		scroll = nav.scrollTop
+	} else {
+		scroll = 0
+	}
+
+	elements.sidebar.innerHTML = await renderSidebar(state)
+	elements.sidebar.querySelector('.sidebar-nav').scrollTop = scroll
 }
 
 
@@ -181,7 +198,11 @@ const actions = {
 		let value = Number(element.dataset.value)
 		let current = element.classList.contains('is-active')
 		try {
-			await setContentVote(state.contentId, current ? 0 : value)
+			if (current) {
+				await setContentVote(state.contentId, 0)
+			} else {
+				await setContentVote(state.contentId, value)
+			}
 			await openDrawer(state.contentId)
 		} catch (error) {
 			alert(error.message)
@@ -235,10 +256,26 @@ const actions = {
 	},
 	'close-create-degree': function () {
 		elements.degreeBox.close()
-	}
+	},
+	'toggle-degree': element => {
+		let degreeId = element.dataset.degreeId
+
+		if (state.expandedDegreeId === degreeId) {
+			state.expandedDegreeId = null
+		} else {
+			state.expandedDegreeId = degreeId
+		}
+
+		return updateSidebar()
+	},
 }
 
 async function handleClick(event) {
+	let menu = document.querySelector('.account-menu')
+	if (menu && !event.target.closest('.account')) {
+		menu.hidden = true
+	}
+
 	let element = event.target.closest('[data-action]')
 	if (!element) {
 		return
@@ -305,11 +342,11 @@ async function handleSubmit(event) {
 			return
 		}
 
-		if (form.dataset.form === 'comment') {/*execute a condition only when the form is comment */
-	await addContentComment(state.contentId, fields.text)/*call the function to add comment */
-	await openDrawer(state.contentId)
-	return
-}
+		if (form.dataset.form === 'comment') {
+			await addContentComment(state.contentId, fields.text)
+			await openDrawer(state.contentId)
+			return
+		}
 
 		if (form.dataset.form === 'login') {
 			await login(fields.email, fields.password)

@@ -114,14 +114,13 @@ export async function getContent(contentId) {
 
 
 export async function getContentVotes(contentId) {
-let user = await getUser()
-let path = `/api/contents/${encodeURIComponent(contentId)}/votes`
+	let user = await getUser()
+	let path = `/api/contents/${encodeURIComponent(contentId)}/votes`
 
-if (user){
-path += `?user=${encodeURIComponent(user.email)}`/* go get the votes of the content and if there is a user width iniciate session, than it will send email width the response of the vote*/
-}
-return await fetchJson(path)
-
+	if (user) {
+		path += `?user=${encodeURIComponent(user.email)}`
+	}
+	return await fetchJson(path)
 }
 
 
@@ -160,15 +159,12 @@ export async function register(name, email, password) {
 }
 
 export async function setContentVote(contentId, value) {
-    let user = await getUser()
+	let user = await getUser()
 
-    if (!user)
-        throw new Error('You need to be logged in to vote')
-
-    return await postJson(
-        `/api/contents/${encodeURIComponent(contentId)}/vote`,/*send to the server the vote infor(document,emaio, value)  */
-        { email: user.email, value }
-    )
+	if (!user) {
+		throw new Error('You need to be logged in to vote')
+	}
+	return await postJson(`/api/contents/${encodeURIComponent(contentId)}/vote`, { email: user.email, value })
 }
 
 
@@ -178,13 +174,10 @@ export async function getContentComments(contentId) {
 
 export async function addContentComment(contentId, text) {
 	let user = await getUser()
-	if (!user)
+	if (!user){
 		throw new Error('You need to be logged in to comment')
-
-	return await postJson(
-		`/api/contents/${encodeURIComponent(contentId)}/comments`,
-		{ email: user.email, text }
-	)
+	}
+	return await postJson(`/api/contents/${encodeURIComponent(contentId)}/comments`,{ email: user.email, text })
 }
 
 
