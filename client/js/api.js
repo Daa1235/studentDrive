@@ -1,5 +1,5 @@
 import { categories } from './mock-data.js'
-const server = 'http://localhost:3000' //local:http://localhost:3000 VM:http://10.17.0.241:3000
+const server = 'http://10.17.0.241:3000' //local:http://localhost:3000 VM:http://10.17.0.241:3000
 
 export async function getUser() {
 	return JSON.parse(localStorage.getItem('user'))

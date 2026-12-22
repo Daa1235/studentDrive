@@ -1,6 +1,6 @@
 const { MongoClient } = require('mongodb')
 
-const databaseUrl = 'mongodb://localhost:27017' //local:27017 VM:1234
+const databaseUrl = 'mongodb://localhost:1234' //local:27017 VM:1234
 const databaseName = 'studentdrive'
 
 const client = new MongoClient(databaseUrl)

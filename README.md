@@ -5,7 +5,7 @@ A shared drive for university students
 </p>
 
 <p align="center">
-<img src="img/app.png">
+<img src="img/appimg.png">
 </p>
 
 <p align="center">
@@ -45,12 +45,15 @@ A shared drive for university students
 - Like/Dislike a file
 - Add a comment to give your opinion about the file
 
+### Limitations
+- You can't actually upload or download files. While creating one, you can only choose the name, description and the category.
+
 ---
 ### How to run it?
 Before you begin, ensure you have the following:
-- Node.js() (to run the server and the app)
-- pnpm() (to install dependencies)
-- MongoDB() (the database)
+- Node.js (to run the server and the app)
+- pnpm (to install dependencies)
+- MongoDB (the database)
 
 There are already two test accounts where you can log in:
 | Email | Pass |
@@ -67,7 +70,7 @@ pnpm start
 ```
 
 ### How to run the server locally
-- Start MongoDB on the deafault port `27017`
+- Start MongoDB on the default port `27017`
 ```bash
 mongod
 ```
@@ -111,34 +114,27 @@ The server runs on `http://localhost:3000`
 | GET | `/api/invites?user=` | Invites of a User | `user` = email |
 | POST | `/api/invites` | Invite someone to Degree | `{ degreeId, from, to }` |
 | POST | `/api/invites/:id/accept` | Accept invite | `{ email }` |
-| POST | `/api/invites/:id/decline` | Decline invite | `{ email }` |
+| POST | `/api/invites/:id/reject` | Reject invite | `{ email }` |
+
 ---
 ### Structure
-The project is divide in two parts: **client** and **server**.
+The project is divided into two parts: **client** and **server**.
 
 
-The **client** is the app, made width Electron, HTML, CSS and JavaScript.
+The **client** is the app, made with Electron, HTML, CSS and JavaScript.
 
-The **server** is made in Node.js and save the data in MongoDB.
+The **server** is made in Node.js and saves the data in MongoDB.
 
-The **client** and **server** talk through API in JSON, on port `3000`
+The **client** and **server** talk through a JSON API, on port `3000`
 
 ---
 ### Division of work
 | Name | Contributions |
 |---|---|
-| Duarte Baptista | • User registration and login<br>• Like/dislike and comment features<br>• MongoDB driver setup and database connection script<br>• Responsive layout adjustments and fixes<br>• README |
-| Paulo Baia | • Repository setup and organisation<br>• Integration of the code exported from Figma<br>• Rewrite of `api.js`, `sidebar.js` and `utils.js`<br>• Refactoring of `server.js` and `mongo.js`<br>• Degree and course creation<br>• File upload<br>• Invite button<br>• Linking accounts to repositories<br>• Account menu and username in the header<br>• Independent scrolling for sidebar and main area<br>• CSS organisation and sidebar fixes<br>• Server deployment (server IP, MongoDB port, dependencies)<br>• Demo data script<br>• Bug and security fixes<br>• Merge conflict resolution |
-
-
-
-
-
-
-
-
+| Duarte Baptista |  • App layout and design planning in figma<br>• User registration and login<br>• Like/dislike and comment features<br>• MongoDB driver setup and database connection script<br>• Responsive layout adjustments and fixes<br>• README |
+| Paulo Baia | • App layout and design planning in figma<br>• Integration of the code exported from Figma<br>• JavaScript and CSS code organization<br>• Degree and course creation<br>• File upload<br>• Invite button<br>• Linking accounts to degrees<br> |
 
 ---
 ### Authors
-- Duarte Baptista | 2023212845 | 2026/27 | 
-- Paulo Baía | 2023211591 | 2026/27 | 
+- Duarte Baptista | 2023212845 | 2026/27
+- Paulo Baía | 2023211591 | 2026/27 
