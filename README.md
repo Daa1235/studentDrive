@@ -61,7 +61,7 @@ There are already two test accounts where you can log in:
 | test1@test.test | test1 |
 | test2@test.test | test2 |
 
-The app connects automatically to the live server, you just need to run the client.
+The app connects automatically to the live server, you just need to run the client and be connected to the DEI internet.
 
 ```bash
 cd client
