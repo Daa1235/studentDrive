@@ -41,7 +41,6 @@ async function main() {
 	await client.connect()
 	let database = client.db(databaseName)
 
-	// Start from zero, so running the script twice doesn't duplicate anything
 	await database.dropDatabase()
 
 	await database.collection('users').insertMany(users)
