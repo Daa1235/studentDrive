@@ -1,18 +1,6 @@
 import { categories } from './mock-data.js'
 const server = 'http://localhost:3000' //local:http://localhost:3000 VM:http://10.17.0.241:3000
 
-async function fetchJson(path) {
-	let response = await fetch(`${server}${path}`)
-
-	if (response.status === 404) {
-		return null
-	} else if (!response.ok) {
-		throw new Error(`Server error ${response.status} on ${path}`)
-	} else {
-		return await response.json()
-	}
-}
-
 export async function getUser() {
 	return JSON.parse(localStorage.getItem('user'))
 }
@@ -23,17 +11,15 @@ export async function getCategories() {
 
 export async function getCategory(categoryId) {
 	for (const category of categories) {
-		if (category.id === categoryId) {
+		if (category.id === categoryId)
 			return category
-		}
 	}
 }
 
 export async function getDegrees() {
 	let user = await getUser()
-	if (!user) {
+	if (!user)
 		return []
-	}
 
 	return await fetchJson(`/api/degrees?user=${encodeURIComponent(user.email)}`)
 }
@@ -57,9 +43,8 @@ export async function getStructureOfDegree(degreeId) {
 	for (const course of degreeCourses) {
 		let year = null
 		for (const item of years) {
-			if (item.number === course.year) {
+			if (item.number === course.year)
 				year = item
-			}
 		}
 		if (year === null) {
 			year = {
@@ -71,9 +56,8 @@ export async function getStructureOfDegree(degreeId) {
 
 		let semester = null
 		for (const item of year.semesters) {
-			if (item.number === course.semester) {
+			if (item.number === course.semester)
 				semester = item
-			}
 		}
 		if (semester === null) {
 			semester = {
@@ -100,16 +84,14 @@ export async function getStructureOfDegree(degreeId) {
 export async function getContentsOfCourse(courseId, categoryId = null) {
 	let path = `/api/courses/${encodeURIComponent(courseId)}/contents`
 
-	if (categoryId !== null) {
+	if (categoryId !== null)
 		path += `?category=${encodeURIComponent(categoryId)}`
-	}
 
 	return await fetchJson(path)
 }
 
 export async function getContent(contentId) {
-	let content = `/api/contents/${encodeURIComponent(contentId)}`
-	return await fetchJson(content)
+	return await fetchJson(`/api/contents/${encodeURIComponent(contentId)}`)
 }
 
 
@@ -117,26 +99,10 @@ export async function getContentVotes(contentId) {
 	let user = await getUser()
 	let path = `/api/contents/${encodeURIComponent(contentId)}/votes`
 
-	if (user) {
+	if (user)
 		path += `?user=${encodeURIComponent(user.email)}`
-	}
+
 	return await fetchJson(path)
-}
-
-
-async function postJson(path, body) {
-	let response = await fetch(`${server}${path}`, {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json'
-		},
-		body: JSON.stringify(body)
-	})
-	let data = await response.json()
-	if (!response.ok) {
-		throw new Error(data.error)
-	}
-	return data
 }
 
 export async function login(email, password) {
@@ -161,9 +127,9 @@ export async function register(name, email, password) {
 export async function setContentVote(contentId, value) {
 	let user = await getUser()
 
-	if (!user) {
+	if (!user)
 		throw new Error('You need to be logged in to vote')
-	}
+
 	return await postJson(`/api/contents/${encodeURIComponent(contentId)}/vote`, { email: user.email, value })
 }
 
@@ -174,9 +140,9 @@ export async function getContentComments(contentId) {
 
 export async function addContentComment(contentId, text) {
 	let user = await getUser()
-	if (!user){
+	if (!user)
 		throw new Error('You need to be logged in to comment')
-	}
+
 	return await postJson(`/api/contents/${encodeURIComponent(contentId)}/comments`,{ email: user.email, text })
 }
 
@@ -239,4 +205,30 @@ export async function addContent(courseId, fields) {
 		from: user.email,
 		...fields
 	})
+}
+
+async function postJson(path, body) {
+	let response = await fetch(`${server}${path}`, {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json'
+		},
+		body: JSON.stringify(body)
+	})
+	let data = await response.json()
+	if (!response.ok)
+		throw new Error(data.error)
+
+	return data
+}
+
+async function fetchJson(path) {
+	let response = await fetch(`${server}${path}`)
+
+	if (response.status === 404)
+		return null
+	else if (!response.ok)
+		throw new Error(`Server error ${response.status} on ${path}`)
+	else
+		return await response.json()
 }

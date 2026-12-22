@@ -57,254 +57,131 @@ async function main() {
 	await render()
 }
 
+async function handleClick(event) {
+	let menu = document.querySelector('.account-menu')
+	if (menu && !event.target.closest('.account'))
+		menu.hidden = true
+	
 
-async function render() {
-	if (!await getUser() && state.view !== 'register') {
-		state.view = 'login'
-	}
+	let element = event.target.closest('[data-action]')
+	if (!element)
+		return
+	
 
-	await updateSidebar()
-
-	elements.main.innerHTML = await renderView(state)
-	elements.main.scrollTop = 0
-
-	let isAuthPage = false
-	if (state.view === 'login' || state.view === 'register') {
-		isAuthPage = true
-	}
-
-	if (isAuthPage) {
-		document.querySelector('.app').classList.add('only-main')
-	} else {
-		document.querySelector('.app').classList.remove('only-main')
-	}
-
-	closeDrawer()
+	let action = actions[element.dataset.action]
+	if (action)
+		await action(element)
 }
-
-async function navigate(view, params = {}) {
-	state.view = view
-
-	if (params.degreeId) {
-		state.expandedDegreeId = params.degreeId
-	}
-
-	if (params.degreeId) {
-		state.degreeId = params.degreeId
-	} else {
-		state.degreeId = null
-	}
-
-	if (params.courseId) {
-		state.courseId = params.courseId
-	} else {
-		state.courseId = null
-	}
-
-	if (params.categoryId) {
-		state.categoryId = params.categoryId
-	} else {
-		state.categoryId = null
-	}
-
-	await render()
-}
-
-async function goBack() {
-	if (state.view === 'category') {
-		await navigate('course', {
-			degreeId: state.degreeId,
-			courseId: state.courseId
-		})
-	} else if (state.view === 'course') {
-		await navigate('degree', {
-			degreeId: state.degreeId
-		})
-	} else if (state.view === 'degree') {
-		await navigate('home')
-	} else if (state.view === 'invites') {
-		await navigate('home')
-	}
-}
-
-async function updateSidebar() {
-	let nav = elements.sidebar.querySelector('.sidebar-nav')
-	let scroll
-
-	if (nav) {
-		scroll = nav.scrollTop
-	} else {
-		scroll = 0
-	}
-
-	elements.sidebar.innerHTML = await renderSidebar(state)
-	elements.sidebar.querySelector('.sidebar-nav').scrollTop = scroll
-}
-
-
-async function openDrawer(contentId) {
-	let content = await getContent(contentId)
-	let course = await getCourse(content.courseId)
-	let votes = await getContentVotes(contentId)
-	let comments = await getContentComments(contentId)
-
-
-	state.contentId = contentId
-
-	elements.drawer.innerHTML = renderDrawerContent(content, course, votes, comments)
-	elements.drawer.classList.add('is-open')
-	elements.backdrop.classList.add('is-open')
-}
-
-function closeDrawer() {
-	state.contentId = null
-	elements.drawer.classList.remove('is-open')
-	elements.backdrop.classList.remove('is-open')
-}
-
 
 const actions = {
-	'go-home': function () {
-		navigate('home')
+	'go-home': () => {
+		return navigate('home')
 	},
-	'back': function () {
-		goBack()
+	'back': () => {
+		return goBack()
 	},
-	'open-degree': function (element) {
-		navigate('degree', {
+	'open-degree': element => {
+		return navigate('degree', {
 			degreeId: element.dataset.degreeId
 		})
 	},
-	'open-course': async function (element) {
+	'open-course': async element => {
 		let course = await getCourse(element.dataset.courseId)
-		await navigate('course', {
+		return navigate('course', {
 			degreeId: course.degreeId,
 			courseId: course.id
 		})
 	},
-	'open-category': function (element) {
+	'open-category': element => {
 		let categoryId = element.dataset.categoryId
-		navigate('category', {
+		return navigate('category', {
 			degreeId: state.degreeId,
 			courseId: state.courseId,
 			categoryId: categoryId
 		})
 	},
-	'open-content': function (element) {
-		openDrawer(element.dataset.contentId)
+	'open-content': element => {
+		return openDrawer(element.dataset.contentId)
 	},
-	'close-drawer': function () {
-		closeDrawer()
+	'close-drawer': () => {
+		return closeDrawer()
 	},
-	'vote': async function (element) {
+	'vote': async element => {
 		let value = Number(element.dataset.value)
 		let current = element.classList.contains('is-active')
 		try {
-			if (current) {
+			if (current)
 				await setContentVote(state.contentId, 0)
-			} else {
+			else
 				await setContentVote(state.contentId, value)
-			}
-			await openDrawer(state.contentId)
+
+			return openDrawer(state.contentId)
 		} catch (error) {
 			alert(error.message)
 		}
 	},
-	'toggle-menu': function () {
+	'toggle-menu': () => {
 		let accountMenu = document.querySelector('.account-menu')
 		accountMenu.hidden = !accountMenu.hidden
 	},
-	'login': function () {
-		navigate('login')
+	'login': () => {
+		return navigate('login')
 	},
-	'open-register': function () {
-		navigate('register')
+	'open-register': () => {
+		return navigate('register')
 	},
-	'logout': function () {
+	'logout': () => {
 		logout()
-		updatePage()
+		return updatePage()
 	},
-	'open-invites': function () {
+	'open-invites': () => {
 		document.querySelector('.account-menu').hidden = true
 		return navigate('invites')
 	},
-	'accept-invite': async function (element) {
+	'accept-invite': async element => {
 		await answerInvite(element.dataset.inviteId, 'accept')
-		await navigate('invites')
+		return navigate('invites')
 	},
-	'reject-invite': async function (element) {
+	'reject-invite': async element => {
 		await answerInvite(element.dataset.inviteId, 'reject')
-		await navigate('invites')
+		return navigate('invites')
 	},
-	'open-invite': function () {
-		elements.inviteBox.showModal()
+	'open-invite': () => {
+		return elements.inviteBox.showModal()
 	},
-	'close-invite': function () {
-		elements.inviteBox.close()
+	'close-invite': () => {
+		return elements.inviteBox.close()
 	},
-	'open-add-course': function () {
-		elements.courseBox.showModal()
+	'close-add-course': () => {
+		return elements.courseBox.close()
 	},
-	'close-add-course': function () {
-		elements.courseBox.close()
-	},
-	'open-add-course': async function () {
+	'open-add-course': async () => {
 		let degree = await getDegree(state.degreeId)
 		document.querySelector('[name="year"]').max = degree.years
-		elements.courseBox.showModal()
+		return elements.courseBox.showModal()
 	},
-	'open-create-degree': function () {
-		elements.degreeBox.showModal()
+	'open-create-degree': () => {
+		return elements.degreeBox.showModal()
 	},
-	'close-create-degree': function () {
-		elements.degreeBox.close()
+	'close-create-degree': () => {
+		return elements.degreeBox.close()
 	},
-	'toggle-degree': function (element) {
+	'toggle-degree': element => {
 		let degreeId = element.dataset.degreeId
 
-		if (state.expandedDegreeId === degreeId) {
+		if (state.expandedDegreeId === degreeId)
 			state.expandedDegreeId = null
-		} else {
+		else
 			state.expandedDegreeId = degreeId
-		}
 
 		return updateSidebar()
 	},
-	'open-upload': function () {
-		elements.contentBox.showModal()
+	'open-upload': () => {
+		return elements.contentBox.showModal()
 	},
-	'close-upload': function () {
-		elements.contentBox.close()
+	'close-upload': () => {
+		return elements.contentBox.close()
 	}
-}
-
-async function handleClick(event) {
-	let menu = document.querySelector('.account-menu')
-	if (menu && !event.target.closest('.account')) {
-		menu.hidden = true
-	}
-
-	let element = event.target.closest('[data-action]')
-	if (!element) {
-		return
-	}
-
-	let action = actions[element.dataset.action]
-	if (action) {
-		await action(element)
-	}
-}
-
-function handleKeydown(event) {
-	if (event.key === 'Escape') {
-		closeDrawer()
-	}
-}
-
-
-async function updatePage() {
-	elements.header.innerHTML = await renderHeader()
-	await navigate('home')
 }
 
 async function handleSubmit(event) {
@@ -368,11 +245,10 @@ async function handleSubmit(event) {
 			return
 		}
 
-		if (form.dataset.form === 'login') {
+		if (form.dataset.form === 'login')
 			await login(fields.email, fields.password)
-		} else {
+		else if (form.dataset.form === 'register')
 			await register(fields.name, fields.email, fields.password)
-		}
 
 		await updatePage()
 	} catch (error) {
@@ -380,5 +256,111 @@ async function handleSubmit(event) {
 	}
 }
 
+
+async function render() {
+	if (!await getUser() && state.view !== 'register')
+		state.view = 'login'
+
+	await updateSidebar()
+
+	elements.main.innerHTML = await renderView(state)
+	elements.main.scrollTop = 0
+
+	let isAuthPage = false
+	if (state.view === 'login' || state.view === 'register')
+		isAuthPage = true
+
+	if (isAuthPage)
+		document.querySelector('.app').classList.add('only-main')
+	else
+		document.querySelector('.app').classList.remove('only-main')
+
+	closeDrawer()
+}
+
+async function navigate(view, params = {}) {
+	state.view = view
+
+	if (params.degreeId) {
+		state.expandedDegreeId = params.degreeId
+		state.degreeId = params.degreeId
+	} else
+		state.degreeId = null
+
+	if (params.courseId)
+		state.courseId = params.courseId
+	else
+		state.courseId = null
+
+	if (params.categoryId)
+		state.categoryId = params.categoryId
+	else
+		state.categoryId = null
+
+	await render()
+}
+
+async function goBack() {
+	if (state.view === 'category') {
+		await navigate('course', {
+			degreeId: state.degreeId,
+			courseId: state.courseId
+		})
+	} else if (state.view === 'course') {
+		await navigate('degree', {
+			degreeId: state.degreeId
+		})
+	} else if (state.view === 'degree') {
+		await navigate('home')
+	} else if (state.view === 'invites') {
+		await navigate('home')
+	}
+}
+
+async function updatePage() {
+	elements.header.innerHTML = await renderHeader()
+	await navigate('home')
+}
+
+async function updateSidebar() {
+	let nav = elements.sidebar.querySelector('.sidebar-nav')
+	let scroll
+
+	if (nav)
+		scroll = nav.scrollTop
+	else
+		scroll = 0
+
+	elements.sidebar.innerHTML = await renderSidebar(state)
+	elements.sidebar.querySelector('.sidebar-nav').scrollTop = scroll
+}
+
+
+async function openDrawer(contentId) {
+	let content = await getContent(contentId)
+	let [course, votes, comments] = await Promise.all([
+		getCourse(content.courseId),
+		getContentVotes(contentId),
+		getContentComments(contentId)
+	])
+
+
+	state.contentId = contentId
+
+	elements.drawer.innerHTML = renderDrawerContent(content, course, votes, comments)
+	elements.drawer.classList.add('is-open')
+	elements.backdrop.classList.add('is-open')
+}
+
+function closeDrawer() {
+	state.contentId = null
+	elements.drawer.classList.remove('is-open')
+	elements.backdrop.classList.remove('is-open')
+}
+
+function handleKeydown(event) {
+	if (event.key === 'Escape')
+		closeDrawer()
+}
 
 main()

@@ -2,7 +2,6 @@ import {
 	getUser,
 	getCategories,
 	getCategory,
-	getContentVotes,
 	getDegrees,
 	getDegree,
 	getCourse,
@@ -31,59 +30,9 @@ const views = {
 	invites: renderInvites
 }
 
-function renderBackButton() {
-	return '<button class="back-button" type="button" data-action="back">&lsaquo;</button>'
+export async function renderView(state) {
+	return views[state.view](state)
 }
-
-function renderPageHeader(title, actions = '') {
-	return `
-		<header class="page-header">
-			${renderBackButton()}
-			<h1 class="page-title">${escapeHtml(title)}</h1>
-			${actions}
-		</header>
-	`
-}
-
-function renderBadge(kind) {
-	return `<span class="badge badge--${escapeHtml(kind)}">${escapeHtml(kind)}</span>`
-}
-
-function renderEmptyState(message) {
-	return `<p class="empty-state">${escapeHtml(message)}</p>`
-}
-
-function renderDegreeInfo(degree) {
-	return `<p class="page-info">${escapeHtml(degree.level)} · ${degree.years} years · ${degree.ects} ECTS</p>`
-}
-
-function renderCourseInfo(course) {
-	let requirement = 'Optional'
-	if (course.required) {
-		requirement = 'Required'
-	}
-	return `<p class="page-info">${formatOrdinal(course.year)} year · ${formatOrdinal(course.semester)} semester · ${course.ects} ECTS · ${requirement}</p>`
-}
-
-function renderContentRow(content) {
-	return `
-		<button class="content-row" type="button" data-action="open-content" data-content-id="${escapeHtml(content.id)}">
-			${renderBadge(content.kind)}
-			<span class="content-title">${escapeHtml(content.title)}</span>
-			<span class="content-meta">${escapeHtml(content.author)}</span>
-			<span class="content-meta">${formatTimeAgo(content.uploadedAt)}</span>
-		</button>
-	`
-}
-
-function renderContentList(contents) {
-	let rows = ''
-	for (const content of contents) {
-		rows += renderContentRow(content)
-	}
-	return `<div class="content-list">${rows}</div>`
-}
-
 
 export async function renderHeader() {
 	let user = await getUser()
@@ -114,7 +63,6 @@ export async function renderHeader() {
 	`
 }
 
-
 async function renderHome() {
 	let user = await getUser()
 	let degrees = await getDegrees()
@@ -132,51 +80,18 @@ async function renderHome() {
 		`
 	}
 
-	let school = 'Universidade de Coimbra'
-	if (user) {
+	let school = 'University of Coimbra'
+	if (user)
 		school = escapeHtml(user.school)
-	}
 
-	if (degrees.length === 0) {
-		cards = renderEmptyState('You have no degrees yet. Create a new repo or ask someone to invite you to one.')
-	}
+	if (degrees.length === 0)
+		cards = renderEmptyState('You have no degrees yet. Create a new degree or ask someone to invite you to one.')
 
 	return `
 		<section class="page">
 			<p class="eyebrow">${school}</p>
 			<h1 class="page-title page-title--large">Your degrees:</h1>
 			<div class="degree-grid">${cards}</div>
-		</section>
-	`
-}
-
-
-function renderLogin() {
-	return `
-		<section class="auth-page">
-			<h1 class="page-title">Log in</h1>
-			<form class="account-form" data-form="login">
-				<input name="email" type="email" placeholder="Email" required>
-				<input name="password" type="password" placeholder="Password" required>
-				<button class="button" type="submit">Log in</button>
-			</form>
-			<button class="auth-link" type="button" data-action="open-register">Don't have an account? Sign up</button>
-			<button class="auth-link" type="button" data-action="go-home">Back</button>
-		</section>
-	`
-}
-
-function renderRegister() {
-	return `
-		<section class="auth-page">
-			<h1 class="page-title">Sign up</h1>
-			<form class="account-form" data-form="register">
-				<input name="name" placeholder="Name" required>
-				<input name="email" type="email" placeholder="Email" required>
-				<input name="password" type="password" placeholder="Password" required>
-				<button class="button" type="submit">Sign up</button>
-			</form>
-			<button class="auth-link" type="button" data-action="login">Already have an account? Log in</button>
 		</section>
 	`
 }
@@ -196,9 +111,8 @@ async function renderDegree(state) {
 				let files = await getContentsOfCourse(course.id)
 
 				let requirement = 'Optional'
-				if (course.required) {
+				if (course.required)
 					requirement = 'Required'
-				}
 
 				rows += `
 					<button class="course-row" type="button" data-action="open-course" data-course-id="${escapeHtml(course.id)}">
@@ -227,9 +141,8 @@ async function renderDegree(state) {
 		`
 	}
 
-	if (years.length === 0) {
+	if (years.length === 0)
 		body = renderEmptyState('No courses in this degree yet.')
-	}
 
 	let actions = `
 		<button class="button" type="button" data-action="open-add-course">Add course</button>
@@ -244,6 +157,7 @@ async function renderDegree(state) {
 		</section>
 	`
 }
+
 
 async function renderCourse(state) {
 	let course = await getCourse(state.courseId)
@@ -290,9 +204,8 @@ async function renderCategory(state) {
 	let contents = await getContentsOfCourse(course.id, category.id)
 
 	let list = renderEmptyState(`No ${category.label.toLowerCase()} uploaded yet.`)
-	if (contents.length > 0) {
+	if (contents.length > 0)
 		list = renderContentList(contents)
-	}
 
 	return `
 		<section class="page">
@@ -307,6 +220,114 @@ async function renderCategory(state) {
 	`
 }
 
+function renderLogin() {
+	return `
+		<section class="auth-page">
+			<h1 class="page-title">Log in</h1>
+			<form class="account-form" data-form="login">
+				<input name="email" type="email" placeholder="Email" required>
+				<input name="password" type="password" placeholder="Password" required>
+				<button class="button" type="submit">Log in</button>
+			</form>
+			<button class="auth-link" type="button" data-action="open-register">Don't have an account? Sign up</button>
+		</section>
+	`
+}
+
+function renderRegister() {
+	return `
+		<section class="auth-page">
+			<h1 class="page-title">Sign up</h1>
+			<form class="account-form" data-form="register">
+				<input name="name" placeholder="Name" required>
+				<input name="email" type="email" placeholder="Email" required>
+				<input name="password" type="password" placeholder="Password" required>
+				<button class="button" type="submit">Sign up</button>
+			</form>
+			<button class="auth-link" type="button" data-action="login">Already have an account? Log in</button>
+		</section>
+	`
+}
+
+async function renderInvites() {
+	let invites = await getInvites()
+	let rows = ''
+
+	for (const invite of invites) {
+		let degree = await getDegree(invite.degreeId)
+
+		rows += `
+			<div class="invite-row">
+				<span class="invite-text"><strong>${escapeHtml(invite.from)}</strong> invited you to ${escapeHtml(degree.name)}</span>
+				<button class="button" type="button" data-action="accept-invite" data-invite-id="${escapeHtml(invite.id)}">Accept</button>
+				<button class="button button--secondary" type="button" data-action="reject-invite" data-invite-id="${escapeHtml(invite.id)}">Reject</button>
+			</div>
+		`
+	}
+
+	if (invites.length === 0)
+		rows = renderEmptyState('No pending invites.')
+
+	return `
+		<section class="page">
+			${renderPageHeader('Invites')}
+			${rows}
+		</section>
+	`
+}
+
+function renderBackButton() {
+	return '<button class="back-button" type="button" data-action="back">&lsaquo;</button>'
+}
+
+function renderPageHeader(title, actions = '') {
+	return `
+		<header class="page-header">
+			${renderBackButton()}
+			<h1 class="page-title">${escapeHtml(title)}</h1>
+			${actions}
+		</header>
+	`
+}
+
+function renderBadge(kind) {
+	return `<span class="badge badge--${escapeHtml(kind)}">${escapeHtml(kind)}</span>`
+}
+
+function renderEmptyState(message) {
+	return `<p class="empty-state">${escapeHtml(message)}</p>`
+}
+
+function renderDegreeInfo(degree) {
+	return `<p class="page-info">${escapeHtml(degree.level)} · ${degree.years} years · ${degree.ects} ECTS</p>`
+}
+
+function renderCourseInfo(course) {
+	let requirement = 'Optional'
+	if (course.required)
+		requirement = 'Required'
+
+	return `<p class="page-info">${formatOrdinal(course.year)} year · ${formatOrdinal(course.semester)} semester · ${course.ects} ECTS · ${requirement}</p>`
+}
+
+function renderContentRow(content) {
+	return `
+		<button class="content-row" type="button" data-action="open-content" data-content-id="${escapeHtml(content.id)}">
+			${renderBadge(content.kind)}
+			<span class="content-title">${escapeHtml(content.title)}</span>
+			<span class="content-meta">${escapeHtml(content.author)}</span>
+			<span class="content-meta">${formatTimeAgo(content.uploadedAt)}</span>
+		</button>
+	`
+}
+
+function renderContentList(contents) {
+	let rows = ''
+	for (const content of contents)
+		rows += renderContentRow(content)
+
+	return `<div class="content-list">${rows}</div>`
+}
 
 export function renderDrawerContent(content, course, votes, comments) {
 	return `
@@ -352,37 +373,4 @@ export function renderDrawerContent(content, course, votes, comments) {
 			</div>
 		</div>
 	`
-}
-
-
-async function renderInvites() {
-	let invites = await getInvites()
-	let rows = ''
-
-	for (const invite of invites) {
-		let degree = await getDegree(invite.degreeId)
-
-		rows += `
-			<div class="invite-row">
-				<span class="invite-text"><strong>${escapeHtml(invite.from)}</strong> invited you to ${escapeHtml(degree.name)}</span>
-				<button class="button" type="button" data-action="accept-invite" data-invite-id="${escapeHtml(invite.id)}">Accept</button>
-				<button class="button button--secondary" type="button" data-action="reject-invite" data-invite-id="${escapeHtml(invite.id)}">Reject</button>
-			</div>
-		`
-	}
-
-	if (invites.length === 0) {
-		rows = renderEmptyState('No pending invites.')
-	}
-
-	return `
-		<section class="page">
-			${renderPageHeader('Invites')}
-			${rows}
-		</section>
-	`
-}
-
-export async function renderView(state) {
-	return views[state.view](state)
 }

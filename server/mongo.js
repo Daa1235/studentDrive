@@ -1,28 +1,25 @@
 const { MongoClient } = require('mongodb')
 
-const URL = 'mongodb://localhost:27017' //local:27017 VM:1234
-const database_name = 'studentdrive'
+const databaseUrl = 'mongodb://localhost:27017' //local:27017 VM:1234
+const databaseName = 'studentdrive'
 
-const client = new MongoClient(URL)
+const client = new MongoClient(databaseUrl)
 let database = null
-
-async function connect() {
-	await client.connect()
-	database = client.db(database_name)
-
-	await database.collection('votes').createIndex(
-		{contentId:1, user:1},
-		{unique:true}
-	)
-}
 
 const hideMongoId = { projection: { _id: 0 } }
 
+async function connect() {
+	await client.connect()
+	database = client.db(databaseName)
+
+	await database.collection('invites').createIndex({ degreeId: 1, to: 1 }, { unique: true })
+}
+
 async function getDegrees(email) {
-	if (!email){
+	if (!email)
 		return []
-	}
-	return await database.collection('degrees').find({ members: email }, hideMongoId).toArray()
+
+	return await database.collection('degrees').find({ members: email }, { projection: { _id: 0, members: 0 } }).toArray()
 }
 
 async function getDegree(degreeId) {
@@ -39,9 +36,8 @@ async function getCourse(courseId) {
 
 async function getContentsOfCourse(courseId, categoryId) {
 	let filter = { courseId: courseId }
-	if (categoryId) {
+	if (categoryId)
 		filter.categoryId = categoryId
-	}
 
 	return await database.collection('contents').find(filter, hideMongoId).sort({ uploadedAt: -1 }).toArray()
 }
@@ -58,18 +54,16 @@ async function getContentVotes(contentId, user) {
 	let viewerVote = 0
 
 	for (const vote of votes) {
-		if (vote.value === 1) {
+		if (vote.value === 1)
 			likes += 1
-		} else if (vote.value === -1) {
+		else if (vote.value === -1)
 			dislikes += 1
-		}
 
-		if (user && vote.user === user) {
+		if (user && vote.user === user)
 			viewerVote = vote.value
-		}
 	}
 
-	return {likes,dislikes,viewerVote}
+	return { likes, dislikes, viewerVote }
 }
 
 async function setContentVote(contentId, user, value) {
@@ -88,7 +82,7 @@ async function setContentVote(contentId, user, value) {
 }
 
 async function getContentComments(contentId) {
-	return await database.collection('comments').find({ contentId }, hideMongoId).sort({ createdAt: 1 }).toArray()
+	return await database.collection('comments').find({ contentId }, { projection: { _id: 0, user: 0 } }).sort({ createdAt: 1 }).toArray()
 }
 
 async function addContentComment(contentId, user, text) {
@@ -100,7 +94,7 @@ async function addContentComment(contentId, user, text) {
 		createdAt: new Date()
 	}
 	await database.collection('comments').insertOne({ ...comment })
-	return comment
+	return { contentId, author: user.name, text, createdAt: comment.createdAt }
 }
 
 
@@ -121,7 +115,7 @@ async function getInvite(inviteId) {
 }
 
 async function findInvite(degreeId, email) {
-	return await database.collection('invites').findOne({ degreeId: degreeId, to: email })
+	return await database.collection('invites').findOne({ degreeId: degreeId, to: email }, hideMongoId)
 }
 
 async function addInvite(invite) {

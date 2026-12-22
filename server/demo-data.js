@@ -1,9 +1,8 @@
 const { MongoClient } = require('mongodb')
 const crypto = require('crypto')
 
-
-const URL = 'mongodb://localhost:27017' //local:27017 VM:1234
-const DATABASE_NAME = 'studentdrive'
+const databaseUrl = 'mongodb://localhost:27017' //local:27017 VM:1234
+const databaseName = 'studentdrive'
 
 function hash(password) {
 	return crypto.createHash('sha256').update(password).digest('hex')
@@ -38,9 +37,9 @@ const contents = [
 ]
 
 async function main() {
-	let client = new MongoClient(URL)
+	let client = new MongoClient(databaseUrl)
 	await client.connect()
-	let database = client.db(DATABASE_NAME)
+	let database = client.db(databaseName)
 
 	// Start from zero, so running the script twice doesn't duplicate anything
 	await database.dropDatabase()
